@@ -846,7 +846,7 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 "use strict";
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.14.3 · 29 nov 2026';
+const APPV='2.14.4 · 29 nov 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1942,9 +1942,19 @@ function cmMail(k,t,scr){
   const body=(k?'Tipo: '+k+'\n':'')+'Pantalla: '+scr.full+'\nVersión: '+APPV+'\n\nComentario:\n'+t;
   return {sub,body,href:'mailto:'+CM_TO+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.replace(/\r?\n/g,'\r\n'))};
 }
+/* Destino de los comentarios: formulario de Google de La Funda (público, sin claves). Vacío = solo correo, como la 2.14.3. */
+const CM_FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSdDiB802qLrYagGaqIX5aWjESBsECRpil6FWdwesmCBriO0Ag/formResponse',campos:{comentario:'entry.1834633495',tipo:'entry.1106664852',pantalla:'entry.863101654',version:'entry.534328922'}};
+let _cmLast=0;
+async function cmPost(k,t,scr){
+  const c=CM_FORM.campos, f=new URLSearchParams();
+  f.append(c.comentario,t); if(c.tipo) f.append(c.tipo,k||'Sin elegir'); if(c.pantalla) f.append(c.pantalla,scr.full); if(c.version) f.append(c.version,APPV);
+  /* Google no deja leer la respuesta desde otra web (no-cors): si la red falla salta el error; si no, se da por enviado */
+  await fetch(CM_FORM.url,{method:'POST',mode:'no-cors',body:f,credentials:'omit',referrerPolicy:'no-referrer'});
+}
 function openComment(){
   const scr=cmScreen();
   if(_cmDraft.sent) _cmDraft={t:'',k:''};
+  const form=/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]{20,120}\/formResponse$/.test(CM_FORM.url)&&/^entry\.\d{3,15}$/.test(CM_FORM.campos.comentario);
   const tipos=[['','Sin elegir'],['Fallo','Fallo'],['Sugerencia','Sugerencia'],['Dato erróneo','Dato erróneo']];
   sheet(`<h3>Dejar un comentario</h3>
     <p class="small muted">Es una versión de prueba: cuéntanos los fallos, las ideas o los datos que veas mal.</p>
@@ -1952,17 +1962,29 @@ function openComment(){
     <p class="cm-err" id="cmErr" role="alert" hidden>Escribe tu comentario antes de enviarlo.</p>
     <label class="f">Tipo (opcional)<select class="inp" id="cmTipo">${tipos.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label>
     <p class="small">Pantalla: <b>${esc(scr.full)}</b></p>
-    <p class="tiny" id="cmPriv">No escribas datos personales. Se abrirá tu app de correo con el mensaje listo para enviar a ${CM_TO}; al enviarlo, nos llega desde tu dirección de correo. <a href="#privacidad">Aviso de privacidad</a>.</p>
-    <div class="btns"><button class="btn ghost" type="button" data-act="close">Cancelar</button><a class="btn pri" id="cmSend" href="mailto:${CM_TO}">Abrir mi correo</a></div>
-    <p class="tiny" id="cmOk" role="status" hidden>Si se ha abierto tu correo, envíalo desde allí. Si no, copia el comentario.</p>
-    <p class="tiny cm-alt">¿No se abre tu correo? <button class="btn out sm" type="button" id="cmCopy">Copiar el comentario</button> y pégalo en un correo a ${CM_TO}.</p>`,box=>{
+    <p class="tiny" id="cmPriv">${form?'No escribas datos personales. Tu comentario llega a La Funda sin tu nombre ni tu correo.':'No escribas datos personales. Se abrirá tu app de correo con el mensaje listo para enviar a '+CM_TO+'; al enviarlo, nos llega desde tu dirección de correo.'} <a href="#privacidad">Aviso de privacidad</a>.</p>
+    <p class="cm-err" id="cmFail" role="alert" hidden>No se ha podido enviar. Mira tu conexión y vuelve a intentarlo, o envíalo por correo.</p>
+    <div class="btns"><button class="btn ghost" type="button" data-act="close">Cancelar</button>${form?'<button class="btn pri" type="button" id="cmGo">Enviar</button>':`<a class="btn pri" id="cmSend" href="mailto:${CM_TO}">Abrir mi correo</a>`}</div>
+    ${form?`<p class="tiny cm-alt">¿Prefieres el correo? <a id="cmSend" href="mailto:${CM_TO}">Enviarlo desde mi correo</a></p>`:`<p class="tiny" id="cmOk" role="status" hidden>Si se ha abierto tu correo, envíalo desde allí. Si no, copia el comentario.</p>
+    <p class="tiny cm-alt">¿No se abre tu correo? <button class="btn out sm" type="button" id="cmCopy">Copiar el comentario</button> y pégalo en un correo a ${CM_TO}.</p>`}`,box=>{
     const txt=box.querySelector('#cmTxt'), tipo=box.querySelector('#cmTipo'), send=box.querySelector('#cmSend'), err=box.querySelector('#cmErr');
     txt.value=_cmDraft.t; tipo.value=_cmDraft.k;
     const upd=()=>{_cmDraft.t=txt.value; _cmDraft.k=tipo.value; send.href=cmMail(tipo.value,txt.value.trim(),scr).href; if(txt.value.trim()){err.hidden=true; txt.removeAttribute('aria-invalid');}};
     const bad=()=>{err.hidden=false; txt.setAttribute('aria-invalid','true'); txt.focus();};
     txt.addEventListener('input',upd); tipo.addEventListener('change',upd); upd();
-    send.addEventListener('click',e=>{upd(); if(!txt.value.trim()){e.preventDefault(); bad(); return;} _cmDraft.sent=true; box.querySelector('#cmOk').hidden=false; send.textContent='Volver a abrir el correo';});
-    box.querySelector('#cmCopy').addEventListener('click',async()=>{
+    send.addEventListener('click',e=>{upd(); if(!txt.value.trim()){e.preventDefault(); bad(); return;} _cmDraft.sent=true; const ok=box.querySelector('#cmOk'); if(ok){ok.hidden=false; send.textContent='Volver a abrir el correo';}});
+    const go=box.querySelector('#cmGo');
+    if(go) go.addEventListener('click',async()=>{
+      const t=txt.value.trim(); if(!t){bad(); return;}
+      if(Date.now()-_cmLast<15000){toast('Espera unos segundos antes de enviar otro'); return;}
+      const fail=box.querySelector('#cmFail'); fail.hidden=true; go.disabled=true; go.setAttribute('aria-busy','true'); go.textContent='Enviando…';
+      try{await cmPost(tipo.value,t,scr); _cmLast=Date.now(); _cmDraft={t:'',k:'',sent:true};
+        box.innerHTML=`<h3>¡Gracias!</h3><p class="small">Hemos recibido tu comentario. Nos ayuda a mejorar la app antes de la versión definitiva.</p><div class="btns"><button class="btn ghost" type="button" data-act="close">Cerrar</button><button class="btn pri" type="button" id="cmOtro">Dejar otro</button></div>`;
+        box.querySelector('#cmOtro').addEventListener('click',()=>{closeSheet(); setTimeout(openComment,450);}); box.querySelector('#cmOtro').focus();
+      }catch(e){fail.hidden=false; go.disabled=false; go.removeAttribute('aria-busy'); go.textContent='Volver a intentarlo';}
+    });
+    const cp=box.querySelector('#cmCopy');
+    if(cp) cp.addEventListener('click',async()=>{
       const t=txt.value.trim(); if(!t){bad(); return;}
       const m=cmMail(tipo.value,t,scr), all='Para: '+CM_TO+'\nAsunto: '+m.sub+'\n\n'+m.body; let ok=false;
       try{await navigator.clipboard.writeText(all); ok=true;}catch(e){}
