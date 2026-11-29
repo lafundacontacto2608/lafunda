@@ -852,7 +852,7 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 "use strict";
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.14.6 · 29 nov 2026';
+const APPV='2.14.7 · 29 nov 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1904,7 +1904,11 @@ const INAPP=/FBAN|FBAV|Instagram|Line\/|GSA\/|TikTok|Twitter|; wv\)/i.test(UA);
 let _instEvt=null, _instDone=false, _webOk=false;
 try{if(/[?&]web=1(&|$)/.test(location.search)) localStorage.setItem(INSTKEY,'1');}catch(e){_webOk=true;}
 const isStandalone=()=>{try{return ['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(m=>matchMedia('(display-mode: '+m+')').matches)||navigator.standalone===true;}catch(e){return false;}};
-const needInstall=()=>{if(_webOk||isStandalone()) return false; try{return localStorage.getItem(INSTKEY)!=='1';}catch(e){return true;}};
+/* 2.14.7: el icono instalado abre con ?app=1 (start_url del manifest): con esa marca es la app aunque el móvil no lo diga.
+   Y solo se pide instalar si el navegador dice claramente que es una pestaña normal; si no dice nada, se deja entrar. */
+let _appMark=false; try{if(/[?&]app=1(&|$)/.test(location.search)){_appMark=true; sessionStorage.setItem('lf-app','1');} else if(sessionStorage.getItem('lf-app')==='1') _appMark=true;}catch(e){}
+const isBrowserTab=()=>{if(typeof navigator.standalone==='boolean') return !navigator.standalone; try{return matchMedia('(display-mode: browser)').matches;}catch(e){return false;}};
+const needInstall=()=>{if(_webOk||_appMark||isStandalone()||!isBrowserTab()) return false; try{return localStorage.getItem(INSTKEY)!=='1';}catch(e){return true;}};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); _instEvt=e; instRefresh();});
 window.addEventListener('appinstalled',()=>{_instDone=true; _instEvt=null; instRefresh();});
 function viewInstall(){
@@ -1918,7 +1922,7 @@ function viewInstall(){
     <div id="instAct"></div>
     ${INAPP?'<p class="small inst-warn">Estás dentro de otra app (por ejemplo, la del correo). Ábrelo en Chrome o en Safari: pulsa ⋮ o el botón de compartir y elige «Abrir en el navegador».</p>':''}
     <h2 class="inst-h">Cómo instalarla</h2><ol class="inst-steps">${steps}</ol>
-    <p class="tiny">Si ya la tienes instalada, ábrela desde su icono en la pantalla de inicio.</p>
+    <p class="tiny">Si ya la tienes instalada, ábrela desde su icono en la pantalla de inicio. Si la abres desde el icono y te vuelve a salir esta pantalla, se guardó como acceso directo y no como app: borra el icono y vuelve a hacerlo eligiendo <b>Instalar app</b>${IOS?' (en iPhone, deja activado «Abrir como app web» si te lo pregunta)':''}.</p>
     <p class="tiny"><button class="inst-link" type="button" id="instWeb">¿No puedes instalarla? Úsala en el navegador</button></p>
   </section>`;
   instRefresh();
