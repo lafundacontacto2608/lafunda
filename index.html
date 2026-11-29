@@ -804,11 +804,20 @@ body.cam-on{overflow:hidden}
 .cam.fail .cam-msg{align-self:end}
 .cam.fail{grid-template-rows:auto 1fr 1fr auto}
 .cam .btn.pri{color:var(--on-brand)}
+/* 2.14.3 · test con testers: franja «Versión de prueba» (en todas las pantallas, debajo de la cabecera) y «Dejar un comentario» */
+.avisoprueba{margin:0;padding:6px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;font-size:12.5px;line-height:1.35;text-align:center;color:var(--wait);background:var(--wait-bg);border-bottom:1px solid var(--line)}
+.avisoprueba span{min-width:0;overflow-wrap:anywhere}
+.avisoprueba-btn{appearance:none;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:999px;min-height:32px;padding:0 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.avisoprueba-btn:hover{background:rgba(0,0,0,.06)}
+.inp.cm-txt{height:auto;min-height:120px;padding:10px 14px;resize:vertical;line-height:1.4;font-size:16px}
+.cm-err{margin:0;color:var(--bad);font-size:13px;font-weight:700}
+.cm-alt{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top" id="top"></header>
+  <div class="avisoprueba" role="note"><span><b>Versión de prueba:</b> no es la versión definitiva y algunos datos pueden ser erróneos.</span><button class="avisoprueba-btn" type="button" data-act="comentar">Dejar un comentario</button></div>
   <main class="view" id="view" tabindex="-1"></main>
 </div>
 <nav class="tabs" aria-label="Secciones">
@@ -837,7 +846,7 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 "use strict";
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.14.2 · 28 nov 2026';
+const APPV='2.14.3 · 29 nov 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1906,7 +1915,64 @@ document.addEventListener('click',e=>{
   if(act==='back'){goBack(a.dataset.to);}
   else if(act==='sheet-bg'){ if(e.target===a) closeSheet(); }
   else if(act==='close'){closeSheet();}
+  else if(act==='comentar'){openComment();}
 });
+
+/* ---------- 2.14.3 · test con testers: «Dejar un comentario» ----------
+   Sin servidor ni claves: la app prepara un correo a La Funda en la app de correo del tester (mailto) y solo
+   se envía si él lo envía. No pide nombre ni correo y no guarda el comentario (solo un borrador mientras la app está abierta).
+   La pantalla se rellena sola con el nombre de la sección; en una ficha, con el código público de la carta o del producto
+   (nunca el nombre de una carpeta ni lo que se haya escrito en la pantalla). */
+const CM_TO='lafundacontacto2608@gmail.com', CM_MAX=1000;
+let _cmDraft={t:'',k:''};
+function cmScreen(){
+  let h; try{h=decodeURIComponent(location.hash.slice(1))||'inicio';}catch(e){h='inicio';}
+  const [r,...p]=h.split('/');
+  if(document.body.classList.contains('gated')&&r!=='privacidad') return {s:'Registro',full:'Registro'};
+  const L={inicio:'Inicio',buscar:'Buscar',carta:'Ficha de la carta',caja:'Ficha del producto',coleccion:'Mi colección',scouting:'Scouting',carpeta:'Carpeta',planificador:'Planificador',mas:'Herramientas',lista:'Mi lista',privacidad:'Aviso legal y privacidad'};
+  const t=r==='tool'?TOOLS.find(x=>x[0]===p[0]):null;
+  const s=t?t[1]:(L[r]||'Inicio');
+  let full=s;
+  if(r==='carta'||r==='caja'){const id=p.join('/'); if(/^[\w.\-\/!?%]{1,80}$/.test(id)) full+=' ('+id+')';}
+  return {s,full};
+}
+function cmMail(k,t,scr){
+  const ver=APPV.split(' ')[0];
+  const sub='Comentario del test – '+scr.s+' – v'+ver;
+  const body=(k?'Tipo: '+k+'\n':'')+'Pantalla: '+scr.full+'\nVersión: '+APPV+'\n\nComentario:\n'+t;
+  return {sub,body,href:'mailto:'+CM_TO+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.replace(/\r?\n/g,'\r\n'))};
+}
+function openComment(){
+  const scr=cmScreen();
+  if(_cmDraft.sent) _cmDraft={t:'',k:''};
+  const tipos=[['','Sin elegir'],['Fallo','Fallo'],['Sugerencia','Sugerencia'],['Dato erróneo','Dato erróneo']];
+  sheet(`<h3>Dejar un comentario</h3>
+    <p class="small muted">Es una versión de prueba: cuéntanos los fallos, las ideas o los datos que veas mal.</p>
+    <label class="f">Tu comentario (obligatorio)<textarea class="inp cm-txt" id="cmTxt" rows="5" maxlength="${CM_MAX}" aria-required="true" aria-describedby="cmPriv" placeholder="Qué ha pasado o qué cambiarías"></textarea></label>
+    <p class="cm-err" id="cmErr" role="alert" hidden>Escribe tu comentario antes de enviarlo.</p>
+    <label class="f">Tipo (opcional)<select class="inp" id="cmTipo">${tipos.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label>
+    <p class="small">Pantalla: <b>${esc(scr.full)}</b></p>
+    <p class="tiny" id="cmPriv">No escribas datos personales. Se abrirá tu app de correo con el mensaje listo para enviar a ${CM_TO}; al enviarlo, nos llega desde tu dirección de correo. <a href="#privacidad">Aviso de privacidad</a>.</p>
+    <div class="btns"><button class="btn ghost" type="button" data-act="close">Cancelar</button><a class="btn pri" id="cmSend" href="mailto:${CM_TO}">Abrir mi correo</a></div>
+    <p class="tiny" id="cmOk" role="status" hidden>Si se ha abierto tu correo, envíalo desde allí. Si no, copia el comentario.</p>
+    <p class="tiny cm-alt">¿No se abre tu correo? <button class="btn out sm" type="button" id="cmCopy">Copiar el comentario</button> y pégalo en un correo a ${CM_TO}.</p>`,box=>{
+    const txt=box.querySelector('#cmTxt'), tipo=box.querySelector('#cmTipo'), send=box.querySelector('#cmSend'), err=box.querySelector('#cmErr');
+    txt.value=_cmDraft.t; tipo.value=_cmDraft.k;
+    const upd=()=>{_cmDraft.t=txt.value; _cmDraft.k=tipo.value; send.href=cmMail(tipo.value,txt.value.trim(),scr).href; if(txt.value.trim()){err.hidden=true; txt.removeAttribute('aria-invalid');}};
+    const bad=()=>{err.hidden=false; txt.setAttribute('aria-invalid','true'); txt.focus();};
+    txt.addEventListener('input',upd); tipo.addEventListener('change',upd); upd();
+    send.addEventListener('click',e=>{upd(); if(!txt.value.trim()){e.preventDefault(); bad(); return;} _cmDraft.sent=true; box.querySelector('#cmOk').hidden=false; send.textContent='Volver a abrir el correo';});
+    box.querySelector('#cmCopy').addEventListener('click',async()=>{
+      const t=txt.value.trim(); if(!t){bad(); return;}
+      const m=cmMail(tipo.value,t,scr), all='Para: '+CM_TO+'\nAsunto: '+m.sub+'\n\n'+m.body; let ok=false;
+      try{await navigator.clipboard.writeText(all); ok=true;}catch(e){}
+      if(!ok){try{const ta=document.createElement('textarea'); ta.value=all; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; box.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove();}catch(e){}}
+      if(ok) _cmDraft.sent=true;
+      toast(ok?'Copiado. Pégalo en un correo a '+CM_TO:'No se ha podido copiar. Escríbenos a '+CM_TO);
+    });
+    setTimeout(()=>txt.focus(),60);
+  });
+}
 
 /* ---------- avisos: cartas por debajo de tu máximo y recordatorios que vencen ---------- */
 function alerts(){
@@ -3949,6 +4015,7 @@ const TOOLS=[['gano','¿Cuánto gano si la vendo?',''],['graduo','¿Me compensa 
 function viewMore(){
   header('Herramientas');
   $('view').innerHTML=`<div class="tools"><a class="tool" href="#lista"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><b>Mi lista y recordatorios</b>${alerts().length?`<span class="pro">${alerts().length}</span>`:''}</a>${TOOLS.map(([k,n])=>`<a class="tool" href="#tool/${k}"><span class="ic">${toolIcon(k==='ajustes'?'ajustes':k)}</span><b>${n}</b></a>`).join('')}</div>
+    <section class="card"><h2>Versión de prueba</h2><p class="small">Cuéntanos los fallos, las ideas o los datos que veas mal.</p><button class="btn pri" type="button" data-act="comentar">Dejar un comentario</button></section>
     <section class="card dark"><h2>Radar La Funda</h2><ul class="checks small" style="color:var(--brand-mut)"><li>El informe de cada semana con las señales que cambian</li><li>Avisos al momento en tu móvil, sin abrir la app</li><li>Cartas que pasan a verde</li></ul>
       <span class="pill-acc" style="align-self:flex-start">Próximamente</span></section>
     <p class="note">App no oficial de La Funda. Pokémon y las imágenes de las cartas son propiedad de The Pokémon Company, Nintendo, Game Freak y Creatures; La Funda no está afiliada a ellos. Herramienta informativa: no es asesoramiento financiero ni fiscal. <a href="#privacidad">Aviso legal, condiciones y privacidad</a>.</p>`;
