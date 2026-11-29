@@ -3,7 +3,7 @@
      Si la hay, se guarda para la próxima vez y se avisa a la app («Hay una versión nueva» → Actualizar).
    - Los ficheros de la app (contenido.json, iconos…): red con 3 s de margen; si tarda más o falla, la copia guardada.
    - Lo que no es de la app (otras páginas del mismo sitio) no pasa por aquí. */
-const C='lafunda-v22i';
+const C='lafunda-v22j';
 const SHELL=['./','index.html','contenido.json','manifest.webmanifest','icon-192.png','icon-512.png'];
 /* 2.14.6: Cloudflare Pages contesta a «index.html» con una redirección a «./». Una respuesta redirigida guardada rompe la
    apertura de la app (ERR_FAILED), así que nunca se guarda tal cual: se copia limpia (mismo contenido y cabeceras). */
