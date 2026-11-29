@@ -812,6 +812,12 @@ body.cam-on{overflow:hidden}
 .inp.cm-txt{height:auto;min-height:120px;padding:10px 14px;resize:vertical;line-height:1.4;font-size:16px}
 .cm-err{margin:0;color:var(--bad);font-size:13px;font-weight:700}
 .cm-alt{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+/* 2.14.5 · pantalla «Instala La Funda» (solo se usa instalada) */
+.inst h2.inst-h{font-size:16px;margin:4px 0 0}
+.inst-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4}
+.inst-ok{margin:0;padding:10px 12px;border-radius:12px;background:var(--good-bg);color:var(--good)}
+.inst-warn{margin:0;padding:10px 12px;border-radius:12px;background:var(--wait-bg);color:var(--wait)}
+.inst-link{appearance:none;background:none;border:0;padding:4px 0;min-height:24px;color:var(--brand2);text-decoration:underline;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -846,7 +852,7 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 "use strict";
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.14.4 · 29 nov 2026';
+const APPV='2.14.5 · 29 nov 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1888,6 +1894,44 @@ function regCard(){
       <a class="btn out" href="#privacidad">Aviso legal, condiciones y privacidad</a></section>`;
 }
 
+/* ---------- 2.14.5 · solo como app instalada (orden de Sergio, 29/11) ----------
+   Abierta en el navegador: pantalla «Instala La Funda» con los pasos de ese móvil (y el botón «Instalar» donde el navegador lo da).
+   Instalada (pantalla de inicio): se abre a pantalla completa, sin barra de dirección, como siempre.
+   El aviso legal se puede leer sin instalarla. Salidas: «¿No puedes instalarla?» y ?web=1 en la dirección (Testing). */
+const INSTKEY='lf-web-ok', UA=navigator.userAgent||'';
+const IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), ANDROID=/Android/i.test(UA);
+const INAPP=/FBAN|FBAV|Instagram|Line\/|GSA\/|TikTok|Twitter|; wv\)/i.test(UA);
+let _instEvt=null, _instDone=false, _webOk=false;
+try{if(/[?&]web=1(&|$)/.test(location.search)) localStorage.setItem(INSTKEY,'1');}catch(e){_webOk=true;}
+const isStandalone=()=>{try{return ['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(m=>matchMedia('(display-mode: '+m+')').matches)||navigator.standalone===true;}catch(e){return false;}};
+const needInstall=()=>{if(_webOk||isStandalone()) return false; try{return localStorage.getItem(INSTKEY)!=='1';}catch(e){return true;}};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); _instEvt=e; instRefresh();});
+window.addEventListener('appinstalled',()=>{_instDone=true; _instEvt=null; instRefresh();});
+function viewInstall(){
+  document.body.classList.add('gated'); header('');
+  const steps=IOS?`<li>Pulsa el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba).</li><li>Elige <b>Añadir a pantalla de inicio</b>. Si no lo ves, desliza la lista hacia abajo.</li><li>Pulsa <b>Añadir</b> y abre La Funda desde su icono.</li>`
+    :ANDROID?`<li>Pulsa el menú <b>⋮</b> del navegador, arriba a la derecha.</li><li>Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.</li><li>Abre La Funda desde su icono.</li>`
+    :`<li>Ábrela en Chrome o en Edge.</li><li>Pulsa el icono de instalar de la barra de direcciones, o el menú <b>⋮</b> → <b>Instalar La Funda</b>.</li><li>Ábrela desde su icono.</li>`;
+  $('view').innerHTML=`<section class="card reg inst">
+    <h1>Instala La Funda</h1>
+    <p class="small muted">La Funda se usa como app: se instala en unos segundos, gratis y sin tienda de apps, y se abre a pantalla completa desde su icono.</p>
+    <div id="instAct"></div>
+    ${INAPP?'<p class="small inst-warn">Estás dentro de otra app (por ejemplo, la del correo). Ábrelo en Chrome o en Safari: pulsa ⋮ o el botón de compartir y elige «Abrir en el navegador».</p>':''}
+    <h2 class="inst-h">Cómo instalarla</h2><ol class="inst-steps">${steps}</ol>
+    <p class="tiny">Si ya la tienes instalada, ábrela desde su icono en la pantalla de inicio.</p>
+    <p class="tiny"><button class="inst-link" type="button" id="instWeb">¿No puedes instalarla? Úsala en el navegador</button></p>
+  </section>`;
+  instRefresh();
+  $('instWeb').addEventListener('click',()=>{_webOk=true; try{localStorage.setItem(INSTKEY,'1');}catch(e){} document.body.classList.remove('gated'); route();});
+}
+function instRefresh(){
+  const a=$('instAct'); if(!a) return;
+  if(_instDone){a.innerHTML='<p class="small inst-ok" role="status"><b>¡Instalada!</b> Ábrela desde el icono de La Funda en tu pantalla de inicio.</p>'; return;}
+  if(!_instEvt){a.innerHTML=''; return;}
+  a.innerHTML='<button class="btn pri" type="button" id="instGo">Instalar La Funda</button>';
+  $('instGo').addEventListener('click',async()=>{const ev=_instEvt; if(!ev) return; _instEvt=null;
+    try{ev.prompt(); const c=await ev.userChoice; if(c&&c.outcome==='accepted') _instDone=true;}catch(e){} instRefresh();});
+}
 function route(){
   let h; try{h=decodeURIComponent(location.hash.slice(1))||'inicio';}catch(e){h='inicio'; try{history.replaceState(null,'','#inicio');}catch(e2){}}
   const [r,...p]=h.split('/');
@@ -1896,7 +1940,8 @@ function route(){
   document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.tab===tab) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');});
   closeSheet(); window.scrollTo(0,0);
   const v=$('view'); v.innerHTML=''; v.onclick=v.oninput=v.onchange=null; v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); clearTimeout(route._t); route._t=setTimeout(()=>v.classList.remove('enter'),400);
-  if(r==='privacidad'){document.body.classList.toggle('gated',regNeeded()); return viewPriv();}
+  if(r==='privacidad'){document.body.classList.toggle('gated',regNeeded()||needInstall()); return viewPriv();}
+  if(needInstall()) return viewInstall();
   if(regNeeded()) return viewReg();
   document.body.classList.remove('gated');
   try{
@@ -1928,7 +1973,7 @@ let _cmDraft={t:'',k:''};
 function cmScreen(){
   let h; try{h=decodeURIComponent(location.hash.slice(1))||'inicio';}catch(e){h='inicio';}
   const [r,...p]=h.split('/');
-  if(document.body.classList.contains('gated')&&r!=='privacidad') return {s:'Registro',full:'Registro'};
+  if(document.body.classList.contains('gated')&&r!=='privacidad'){const g=needInstall()?'Instalar la app':'Registro'; return {s:g,full:g};}
   const L={inicio:'Inicio',buscar:'Buscar',carta:'Ficha de la carta',caja:'Ficha del producto',coleccion:'Mi colección',scouting:'Scouting',carpeta:'Carpeta',planificador:'Planificador',mas:'Herramientas',lista:'Mi lista',privacidad:'Aviso legal y privacidad'};
   const t=r==='tool'?TOOLS.find(x=>x[0]===p[0]):null;
   const s=t?t[1]:(L[r]||'Inicio');
