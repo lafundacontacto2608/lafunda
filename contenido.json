@@ -1,11 +1,11 @@
 {
  "_como_se_usa": "Edita este fichero para cambiar los eventos, las noticias y los vídeos de Inicio sin tocar la app. Fechas en formato AAAA-MM-DD. region: «Internacional» o «Japón». Guarda y vuelve a subir la carpeta a Netlify.",
- "actualizado": "2026-11-22",
+ "actualizado": "2026-11-29",
  "registro": {
   "_como_se_usa": "Pantalla de registro al entrar (correo obligatorio). «activo»: false = apagado · \"prueba\" = solo la ve quien abra la app con ?registro=prueba al final de la dirección (para probar que los correos llegan, sin molestar a nadie) · true = para todos. No aparece hasta que estén rellenos «responsable» (nombre que se ve en público), «contacto» (correo para bajas, se ve en público) y «destino.url». IMPORTANTE: con la app en GitHub Pages el destino tiene que ser un servicio de formularios externo (una dirección https://…, por ejemplo el formulario de Brevo). El destino «/» solo sirve en Netlify; en GitHub Pages se ignora, porque no recoge formularios. Prueba siempre con \"prueba\" antes de poner true. «casillas»: pon false para quitar una casilla voluntaria. «destino.campos» son los nombres de los campos del formulario de destino; «fijos» son campos que se envían siempre igual.",
   "activo": false,
-  "responsable": "",
-  "contacto": "",
+  "responsable": "Sergio Ramos Torres",
+  "contacto": "lafundacontacto2608@gmail.com",
   "casillas": {
    "correos": true,
    "anuncios": true
@@ -26,6 +26,89 @@
    }
   }
  },
+ "cartera": {
+  "_como_se_usa": "La carpeta «La Funda» (Scouting, solo lectura; la lista la elige el equipo de Datos). «activo»: false = apagada. «fecha» = día de salida (los precios de salida son de ese día). «subtitulo»: {fecha} se cambia por el día de salida (dd/mm/aaaa). «aviso»: {fecha} se cambia por el día de los precios de hoy; si La Funda tiene alguna de las cartas, se añade aquí «La Funda tiene N de estas cartas.». Sin el nombre de Sergio ni primera persona («mi», «tengo»). «provisional»: true pone la marca «Provisional». Cada carta: «id» de TCGdex, «idioma» (es/en), «nombre», «coleccion», «precio» de salida en € (tendencia Cardmarket) y «motivo» (lo que muestran los datos, con su fecha, sin palabras de predicción ni de compra). Para cambiar la lista o el comparador solo se toca este bloque.",
+  "activo": true,
+  "provisional": false,
+  "titulo": "La Funda",
+  "subtitulo": "Cartas elegidas por el equipo de La Funda con sus datos de precios. Así va desde el {fecha}.",
+  "fecha": "2026-11-26",
+  "aviso": "Es una cartera de seguimiento, no una recomendación de compra ni consejo de inversión. Las cartas se eligieron porque su precio había subido en los últimos 30 días; eso no dice lo que pasará y los precios pueden bajar. Precios orientativos de Cardmarket (vía TCGdex) a {fecha}.",
+  "cartas": [
+   {
+    "id": "me04-116",
+    "idioma": "es",
+    "nombre": "Mega-Greninja ex (Rara Ilustración Especial)",
+    "coleccion": "Caos Creciente",
+    "precio": 140.61,
+    "motivo": "El 26/11: 140,61 € frente a la media de 7 días (111,33 €, +26,3 %) y de 30 días (115,53 €, +21,7 %)"
+   },
+   {
+    "id": "sv08.5-144",
+    "idioma": "es",
+    "nombre": "Leafeon ex",
+    "coleccion": "Evoluciones Prismáticas",
+    "precio": 280.3,
+    "motivo": "El 26/11: 280,30 € frente a la media de 7 días (268,54 €, +4,4 %) y de 30 días (231,27 €, +21,2 %)"
+   },
+   {
+    "id": "me05-117",
+    "idioma": "es",
+    "nombre": "Morpeko ex",
+    "coleccion": "Oscuridad Absoluta",
+    "precio": 57.05,
+    "motivo": "El 26/11: 57,05 € frente a la media de 7 días (49,76 €, +14,7 %) y de 30 días (48,11 €, +18,6 %)"
+   },
+   {
+    "id": "me03-121",
+    "idioma": "es",
+    "nombre": "Meowth ex",
+    "coleccion": "Equilibrio Perfecto",
+    "precio": 78.09,
+    "motivo": "El 26/11: 78,09 € frente a la media de 7 días (74,36 €, +5,0 %) y de 30 días (70,23 €, +11,2 %)"
+   },
+   {
+    "id": "me04-122",
+    "idioma": "es",
+    "nombre": "Mega-Greninja ex (Mega Hiper Rara)",
+    "coleccion": "Caos Creciente",
+    "precio": 129.5,
+    "motivo": "El 26/11: 129,50 € frente a la media de 7 días (113,01 €, +14,6 %) y de 30 días (116,75 €, +10,9 %)"
+   },
+   {
+    "id": "me01-182",
+    "idioma": "es",
+    "nombre": "Mega-Kangaskhan ex",
+    "coleccion": "Megaevolución",
+    "precio": 53.48,
+    "motivo": "El 26/11: 53,48 € frente a la media de 7 días (49,68 €, +7,6 %) y de 30 días (48,36 €, +10,6 %)"
+   },
+   {
+    "id": "sv08.5-162",
+    "idioma": "es",
+    "nombre": "Bramaluna ex",
+    "coleccion": "Evoluciones Prismáticas",
+    "precio": 184.59,
+    "motivo": "El 26/11: 184,59 € frente a la media de 7 días (171,60 €, +7,6 %) y de 30 días (168,09 €, +9,8 %)"
+   },
+   {
+    "id": "sv08.5-157",
+    "idioma": "es",
+    "nombre": "Ferropaladín ex",
+    "coleccion": "Evoluciones Prismáticas",
+    "precio": 43.96,
+    "motivo": "El 26/11: 43,96 € frente a la media de 7 días (43,16 €, +1,9 %) y de 30 días (40,50 €, +8,5 %)"
+   },
+   {
+    "id": "me03-120",
+    "idioma": "es",
+    "nombre": "Mega-Zygarde ex",
+    "coleccion": "Equilibrio Perfecto",
+    "precio": 39.46,
+    "motivo": "El 26/11: 39,46 € frente a la media de 7 días (37,74 €, +4,6 %) y de 30 días (36,47 €, +8,2 %)"
+   }
+  ]
+ },
  "eventos": [
   {
    "fecha": "2026-11-06",
@@ -37,7 +120,7 @@
    "fecha": "2026-11-27",
    "nombre": "Aura Seeker",
    "region": "Japón",
-   "texto": "Colección japonesa con Togedemaru ex y Floatzel ex."
+   "texto": "Colección japonesa con Mega-Lucario Z ex. Trae las mismas Megaevoluciones que Megaevolución-Puños Fluidos."
   },
   {
    "fecha": "2027-01-29",
@@ -47,9 +130,9 @@
   },
   {
    "fecha": "2027-02-06",
-   "nombre": "Flowing Fists",
+   "nombre": "Megaevolución-Puños Fluidos",
    "region": "Internacional",
-   "texto": "Colección en inglés con Mega Lucario Z ex. Sale en sábado."
+   "texto": "Colección con Mega-Lucario Z ex (en inglés, Flowing Fists; en Japón, Aura Seeker). Sale en sábado."
   },
   {
    "fecha": "2027-02-19",
@@ -61,16 +144,9 @@
  "noticias": [
   {
    "fecha": "2026-11-20",
-   "etiqueta": "TCG",
-   "titulo": "«Flowing Fists», la próxima colección en inglés",
-   "texto": "Sale el 6 de febrero de 2027 con más de 110 cartas. Protagonistas: Mega Lucario Z ex, Mega Absol Z ex, Mega Garchomp Z ex y Mega Glimmora ex. Desde esta colección, los lanzamientos en Occidente pasan a ser en sábado.",
-   "enlace": "https://icv2.com/articles/news/view/63927/the-pokemon-company-announced-mega-evolution-flowing-fists"
-  },
-  {
-   "fecha": "2026-11-20",
    "etiqueta": "TCG · Japón",
    "titulo": "Aura Seeker: ya se conoce la lista completa",
-   "texto": "La colección japonesa sale el 27 de noviembre. Trae a Togedemaru ex, Floatzel ex y Crasher Wake de ilustración especial.",
+   "texto": "La colección japonesa sale el 27 de noviembre con Mega-Lucario Z ex, las mismas Megaevoluciones que Megaevolución-Puños Fluidos. Trae también a Togedemaru ex, Floatzel ex y Crasher Wake de ilustración especial.",
    "enlace": "https://www.serebii.net/news/2026/November.shtml"
   },
   {
@@ -118,6 +194,31 @@
  ],
  "videos": [
   {
+   "id": "81-Cpuh5iZk",
+   "titulo": "30 Aniversario 2 Meses después. El análisis",
+   "duracion": ""
+  },
+  {
+   "id": "Jo6Q9FIJQV4",
+   "titulo": "BLACK FRIDAY merece la pena en POKEMON TGC?",
+   "duracion": ""
+  },
+  {
+   "id": "moNTKcWwh04",
+   "titulo": "Las CARTAS más BONITAS de la HISTORIA - Parte II",
+   "duracion": ""
+  },
+  {
+   "id": "WOhcpN3QqNs",
+   "titulo": "Analisis de Diciembre. Mis previsiones.",
+   "duracion": ""
+  },
+  {
+   "id": "GLFxGNnYfWY",
+   "titulo": "Valen la PENA las MÁQUINAS EXPENDEDORAS de POKÉMON?",
+   "duracion": ""
+  },
+  {
    "id": "0ZSnvPEnce4",
    "titulo": "POKÉMON vs ONE PIECE: ¿cuál es mejor?",
    "duracion": "14:53"
@@ -146,26 +247,6 @@
    "id": "clQuAnvEP2s",
    "titulo": "Cartas modernas: ¿es buen momento?",
    "duracion": "15:00"
-  },
-  {
-   "id": "cSQnpN_xrh0",
-   "titulo": "Cartas graduadas: cuándo es el momento",
-   "duracion": "14:14"
-  },
-  {
-   "id": "00naRzBYNGE",
-   "titulo": "Qué mirar ahora que todo cae",
-   "duracion": "14:23"
-  },
-  {
-   "id": "_OTO-Elt3n0",
-   "titulo": "Cartas japonesas: ¿merecen la pena?",
-   "duracion": "15:00"
-  },
-  {
-   "id": "B66Np2ukIqY",
-   "titulo": "Las 20 cartas más bonitas… ¿y caras?",
-   "duracion": "22:00"
   }
  ]
 }
