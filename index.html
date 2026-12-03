@@ -942,6 +942,24 @@ details.calc>.tiny{margin:2px 0 0}
 .sec-vids .pill-acc{background:rgba(43,18,87,.13)}
 .sec-vids .vid .th{box-shadow:0 8px 18px rgba(110,62,0,.30)}
 @media (prefers-reduced-motion:reduce){details.calc summary::after{transition:none}}
+/* Gráfico del mercado: periodos en píldoras, periodo personalizado y animación (Sergio, 3/12) */
+.mkt-r{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px 4px;scroll-padding:0 14px;-webkit-overflow-scrolling:touch}
+.mkt-r::-webkit-scrollbar{display:none}
+.mkt-r button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:rgba(91,43,181,.10);color:var(--brand);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out)}
+.mkt-r button[aria-pressed="true"]{background:var(--brand2);color:#fff;box-shadow:0 3px 10px rgba(91,43,181,.30)}
+.mkt-c{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mkt-c label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.mkt-c .inp{background-color:rgba(255,255,255,.85);min-height:44px}
+#mktC.mk-go .mk-area{opacity:0;transition:opacity .9s ease .35s}
+#mktC.mk-go.mk-on .mk-area{opacity:1}
+#mktC.mk-go .mk-dot{transform:scale(0);transform-box:fill-box;transform-origin:center;transition:transform .45s cubic-bezier(.3,1.6,.5,1) 1s}
+#mktC.mk-go.mk-on .mk-dot{transform:scale(1)}
+.mk-ring{opacity:0;transform-box:fill-box;transform-origin:center;animation:mkRing 2.4s ease-out 1.3s infinite}
+@keyframes mkRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mk-ring{animation:none}.mkt-r button{transition:none}}
+/* Entrada de las tarjetas (Sergio, 3/12): suben 16 px y aparecen; la clase se quita al terminar */
+.rv{opacity:0;transform:translateY(16px) scale(.98);transition-property:opacity,transform!important;transition-duration:.55s!important;transition-timing-function:cubic-bezier(.2,.7,.2,1)!important}
+.rv.in{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -2086,6 +2104,21 @@ function instRefresh(){
   $('instGo').addEventListener('click',async()=>{const ev=_instEvt; if(!ev) return; _instEvt=null;
     try{ev.prompt(); const c=await ev.userChoice; if(c&&c.outcome==='accepted') _instDone=true;}catch(e){} instRefresh();});
 }
+/* Animación de entrada de las tarjetas al aparecer en pantalla (Sergio, 3/12). Solo si el navegador sabe hacerlo y sin «reducir movimiento». */
+const RV=(()=>{
+  let ok=false; try{ok=!!window.IntersectionObserver&&!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  const v=document.getElementById('view'); if(!ok||!v) return {scan(){}};
+  let q=0, qt=0;
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting) return; const el=e.target; io.unobserve(el);
+    const d=Math.min(q++,6)*60; clearTimeout(qt); qt=setTimeout(()=>{q=0;},140);
+    el.style.transitionDelay=d+'ms'; el.classList.add('in');
+    let fin=false; const done=()=>{if(fin) return; fin=true; el.classList.remove('rv','in'); el.style.transitionDelay='';};
+    el.addEventListener('transitionend',done,{once:true}); setTimeout(done,800+d);});},{rootMargin:'0px 0px -6% 0px',threshold:0.04});
+  const SEL=['.card','.item','.news','.vid','.tool','.rel>*'].map(s=>'#view '+s).join(',');
+  const scan=()=>{v.querySelectorAll(SEL).forEach(el=>{if(el.dataset.rv) return; el.dataset.rv='1'; el.classList.add('rv'); io.observe(el);});};
+  let pend=false; new MutationObserver(()=>{if(pend) return; pend=true; requestAnimationFrame(()=>{pend=false; scan();});}).observe(v,{childList:true,subtree:true});
+  return {scan};
+})();
 function route(){
   let h; try{h=decodeURIComponent(location.hash.slice(1))||'inicio';}catch(e){h='inicio'; try{history.replaceState(null,'','#inicio');}catch(e2){}}
   const [r,...p]=h.split('/');
@@ -2312,7 +2345,7 @@ function marketIndex(){
     if(on) out.push({m:`${2020+Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`,v});}
   _mkt={s:out,n:nmax}; return _mkt;
 }
-const MKR=[['1a','1 año',13],['2a','2 años',25],['todo','Desde 2022',0]];
+const MKR=[['6m','6 meses',7],['1a','1 año',13],['2a','2 años',25],['3a','3 años',37],['todo','Todo',0],['pers','Personalizado',-1]];
 function mktSVG(sr,W){
   const H=190,L=46,R=16,T=16,B=26,PW=W-L-R,PH=H-T-B, base=sr[0].v, vs=sr.map(p=>p.v/base-1);
   let lo=Math.min(0,...vs), hi=Math.max(0,...vs); const pad=(hi-lo)*0.12||0.05; lo-=pad; hi+=pad;
@@ -2321,31 +2354,57 @@ function mktSVG(sr,W){
   for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st) g+=`<line x1="${L}" x2="${L+PW}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" ${Math.abs(v)<1e-9?'stroke-width="2"':''}/><text x="${L-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--mut2)">${(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v*100))} %</text>`;
   const pts=vs.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
   g+=`<defs><linearGradient id="mkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand2)" stop-opacity=".28"/><stop offset="1" stop-color="var(--brand2)" stop-opacity="0"/></linearGradient></defs>`;
-  g+=`<polygon points="${x(0).toFixed(1)},${(T+PH).toFixed(1)} ${pts} ${x(sr.length-1).toFixed(1)},${(T+PH).toFixed(1)}" fill="url(#mkG)"/><polyline points="${pts}" fill="none" stroke="var(--brand2)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g+=`<polygon points="${x(0).toFixed(1)},${(T+PH).toFixed(1)} ${pts} ${x(sr.length-1).toFixed(1)},${(T+PH).toFixed(1)}" fill="url(#mkG)" class="mk-area"/><polyline class="mk-line" points="${pts}" fill="none" stroke="var(--brand2)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>`;
   const n=sr.length-1, long=n>14;
   sr.forEach((p,i)=>{const mo=+p.m.slice(5);
     if(long? (mo===1&&i>0&&i<n-2) : (i%3===0&&i<n-1)) g+=`<text x="${x(i).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="10.5" fill="var(--mut2)">${long?p.m.slice(0,4):MES[mo-1]+(mo===1?' '+p.m.slice(2,4):'')}</text>`;});
   g+=`<text x="${x(n).toFixed(1)}" y="${H-7}" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--mut)">${MES[+sr[n].m.slice(5)-1]} ${sr[n].m.slice(2,4)}</text>`;
-  g+=`<circle cx="${x(n).toFixed(1)}" cy="${y(vs[n]).toFixed(1)}" r="5.5" fill="var(--acc)" stroke="var(--brand)" stroke-width="3"/>`;
+  g+=`<circle class="mk-ring" cx="${x(n).toFixed(1)}" cy="${y(vs[n]).toFixed(1)}" r="5.5" fill="var(--brand2)"/><circle class="mk-dot" cx="${x(n).toFixed(1)}" cy="${y(vs[n]).toFixed(1)}" r="5.5" fill="var(--acc)" stroke="var(--brand)" stroke-width="3"/>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Índice del mercado de cartas de ${fmonth(sr[0].m)} a ${fmonth(sr[n].m)}: ${sgn(vs[n])}">${g}</svg>`;
+}
+/* Gráfico del mercado: periodos, periodo personalizado y animación (Sergio, 3/12) */
+const MKL={'6m':'en los últimos 6 meses','1a':'en el último año','2a':'en los dos últimos años','3a':'en los tres últimos años'};
+const mktLab=(rk,sr)=>rk==='todo'?'desde '+fmonth(sr[0].m):rk==='pers'?'de '+fmonth(sr[0].m)+' a '+fmonth(sr[sr.length-1].m):(MKL[rk]||'');
+function mktCustom(all){
+  const c=lsGet0('lf-app-mkt-c',null), ix=m=>typeof m==='string'?all.findIndex(p=>p.m===m):-1, L=all.length-1;
+  let a=c&&typeof c==='object'?ix(c.a):-1, b=c&&typeof c==='object'?ix(c.b):-1;
+  if(b<0) b=L; if(a<0) a=Math.max(0,b-12); if(a>b){const t=a; a=b; b=t;}
+  if(b-a<2){b=Math.min(L,a+2); a=Math.max(0,b-2);}
+  return [a,b];
+}
+function mktCustomHTML(all,cr){
+  const opt=(sel,lo,hi)=>all.map((p,i)=>i<lo||i>hi?'':`<option value="${p.m}"${i===sel?' selected':''}>${MES[+p.m.slice(5)-1]} ${p.m.slice(0,4)}</option>`).join('');
+  return `<div class="mkt-c"><label>Desde<select class="inp" id="mktA">${opt(cr[0],0,all.length-3)}</select></label><label>Hasta<select class="inp" id="mktB">${opt(cr[1],2,all.length-1)}</select></label></div>`;
+}
+const mktCalm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+function mktAnim(c){
+  if(mktCalm()) return; const pl=c.querySelector('.mk-line'); if(!pl||!pl.getTotalLength) return;
+  const L=pl.getTotalLength(); pl.style.strokeDasharray=L; pl.style.strokeDashoffset=L; c.classList.add('mk-go');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{pl.style.transition='stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1)'; pl.style.strokeDashoffset='0'; c.classList.add('mk-on');}));
+}
+function mktCount(b,ch){
+  if(!b||mktCalm()) return; const fin=b.textContent, t0=performance.now(), D=900;
+  const f=t=>{const k=Math.min(1,(t-t0)/D); if(!b.isConnected) return; if(k>=1){b.textContent=fin; return;} b.textContent=sgn(ch*(1-Math.pow(1-k,3))); requestAnimationFrame(f);};
+  requestAnimationFrame(f);
 }
 function drawMkt(){
   const M=marketIndex(), el=$('mkt'); if(!el) return;
   if(!M||M.s.length<4){el.innerHTML='<h2>El mercado en general</h2><p class="small muted">Sin datos del mercado ahora mismo.</p>'; return;}
   let rk=lsGet0('lf-app-mkt-r','1a'); if(!MKR.some(r=>r[0]===rk)) rk='1a';
-  const all=M.s, len=(MKR.find(r=>r[0]===rk)||[])[2], sr=len?all.slice(-len):all, last=all[all.length-1];
-  const ch=last.v/sr[0].v-1, c3=last.v/all[Math.max(0,all.length-4)].v-1, y1=all.length>12?last.v/all[all.length-13].v-1:null;
+  const all=M.s, len=(MKR.find(r=>r[0]===rk)||[])[2], cr=mktCustom(all), sr=rk==='pers'?all.slice(cr[0],cr[1]+1):len>0?all.slice(-len):all, last=all[all.length-1], end=sr[sr.length-1];
+  const ch=end.v/sr[0].v-1, c3=last.v/all[Math.max(0,all.length-4)].v-1, y1=all.length>12?last.v/all[all.length-13].v-1:null;
   const mx=all.reduce((a,p)=>p.v>a.v?p:a,all[0]), dmx=last.v/mx.v-1;
   const st=c3>0.03?'Sube en 3 meses':c3<-0.03?'Baja en 3 meses':'Estable en 3 meses', lab=(MKR.find(r=>r[0]===rk)||[])[1];
   el.innerHTML=`<div class="row" style="justify-content:space-between"><h2>Cómo está el mercado</h2><span class="pill-acc">${st}</span></div>
-    <div class="mkt-big"><b class="${ch>=0?'up':'down'}">${sgn(ch)}</b><span>${rk==='todo'?'desde '+fmonth(sr[0].m):'en '+(rk==='1a'?'el último año':'los dos últimos años')}</span></div>
+    <div class="mkt-big"><b class="${ch>=0?'up':'down'}">${sgn(ch)}</b><span>${mktLab(rk,sr)}</span></div>
     <div class="chart" id="mktC"></div>
-    <div class="seg sm" id="mktR" role="group" aria-label="Periodo">${MKR.map(r=>`<button type="button" data-r="${r[0]}" aria-pressed="${r[0]===rk}">${r[1]}</button>`).join('')}</div>
+    <div class="mkt-r" id="mktR" role="group" aria-label="Periodo">${MKR.map(r=>`<button type="button" data-r="${r[0]}" aria-pressed="${r[0]===rk}">${r[0]==='todo'?'Desde '+all[0].m.slice(0,4):r[1]}</button>`).join('')}</div>${rk==='pers'?mktCustomHTML(all,cr):''}
     <p class="small">${y1!==null?`En el último año el mercado ha ${y1>=0?'subido':'bajado'} un <b>${pc0(Math.abs(y1))}</b>`:''}${dmx<-0.02?` y está un <b>${pc0(-dmx)}</b> por debajo de su máximo, de ${fmonth(mx.m)}.`:' y está en máximos.'} En los últimos tres meses, ${sgn(c3)}.</p>
     <div class="mkt-hoy" id="mktHoy"><span class="small muted">Cargando los precios de hoy…</span></div>
     <details class="calc"><summary>¿Cómo se calcula?</summary><p class="tiny">Índice de precio, mes a mes, de ${M.n.toLocaleString('es-ES')} cartas sin graduar de colecciones de 2019 a 2026, sin contar el primer año de cada una (en el que casi todas bajan). Estudio de La Funda, hasta ${fmonth(last.m)}.</p></details>`;
-  const c=$('mktC'); c.innerHTML=mktSVG(sr,Math.max(300,Math.floor(c.clientWidth)||330));
+  const c=$('mktC'); c.innerHTML=mktSVG(sr,Math.max(300,Math.floor(c.clientWidth)||330)); mktAnim(c); mktCount(el.querySelector('.mkt-big b'),ch);
   $('mktR').addEventListener('click',e=>{const b=e.target.closest('[data-r]'); if(!b) return; lsSet0('lf-app-mkt-r',b.dataset.r); drawMkt();});
+  if(rk==='pers'){const sv=()=>{let a=$('mktA').value, b=$('mktB').value; if(a>b){const t=a; a=b; b=t;} lsSet0('lf-app-mkt-c',{a,b}); drawMkt();}; $('mktA').addEventListener('change',sv); $('mktB').addEventListener('change',sv);}
   fillHoy();
 }
 /* ---------- mejores cartas por rango de precio: las que más suben ahora en cada rango ----------
