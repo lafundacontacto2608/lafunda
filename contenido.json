@@ -1,6 +1,6 @@
 {
  "_como_se_usa": "Edita este fichero para cambiar los eventos, las noticias y los vídeos de Inicio sin tocar la app. Fechas en formato AAAA-MM-DD. region: «Internacional» o «Japón». Guarda y vuelve a subir la carpeta a Netlify.",
- "actualizado": "2026-11-24",
+ "actualizado": "2026-11-29",
  "registro": {
   "_como_se_usa": "Pantalla de registro al entrar (correo obligatorio). «activo»: false = apagado · \"prueba\" = solo la ve quien abra la app con ?registro=prueba al final de la dirección (para probar que los correos llegan, sin molestar a nadie) · true = para todos. No aparece hasta que estén rellenos «responsable» (nombre que se ve en público), «contacto» (correo para bajas, se ve en público) y «destino.url». IMPORTANTE: con la app en GitHub Pages el destino tiene que ser un servicio de formularios externo (una dirección https://…, por ejemplo el formulario de Brevo). El destino «/» solo sirve en Netlify; en GitHub Pages se ignora, porque no recoge formularios. Prueba siempre con \"prueba\" antes de poner true. «casillas»: pon false para quitar una casilla voluntaria. «destino.campos» son los nombres de los campos del formulario de destino; «fijos» son campos que se envían siempre igual.",
   "activo": false,
@@ -195,29 +195,29 @@
  ],
  "videos": [
   {
+   "id": "81-Cpuh5iZk",
+   "titulo": "30 Aniversario 2 Meses después. El análisis",
+   "duracion": ""
+  },
+  {
    "id": "Jo6Q9FIJQV4",
-   "titulo": "",
+   "titulo": "BLACK FRIDAY merece la pena en POKEMON TGC?",
    "duracion": ""
   },
   {
    "id": "moNTKcWwh04",
-   "titulo": "",
+   "titulo": "Las CARTAS más BONITAS de la HISTORIA - Parte II",
    "duracion": ""
   },
   {
    "id": "WOhcpN3QqNs",
-   "titulo": "",
+   "titulo": "Analisis de Diciembre. Mis previsiones.",
    "duracion": ""
   },
   {
    "id": "GLFxGNnYfWY",
-   "titulo": "",
+   "titulo": "Valen la PENA las MÁQUINAS EXPENDEDORAS de POKÉMON?",
    "duracion": ""
-  },
-  {
-   "id": "0ZSnvPEnce4",
-   "titulo": "POKÉMON vs ONE PIECE: ¿cuál es mejor?",
-   "duracion": "14:53"
   },
   {
    "id": "xd5ThYnC2lM",

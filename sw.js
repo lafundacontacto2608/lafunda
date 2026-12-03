@@ -5,14 +5,18 @@
    - Lo que no es de la app (otras páginas del mismo sitio) no pasa por aquí. */
 const C='lafunda-v23';
 const SHELL=['./','index.html','contenido.json','manifest.webmanifest','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
+/* 2.14.6: Cloudflare Pages contesta a «index.html» con una redirección a «./». Una respuesta redirigida guardada rompe la
+   apertura de la app (ERR_FAILED), así que nunca se guarda tal cual: se copia limpia (mismo contenido y cabeceras). */
+const clean=r=>(r&&r.redirected)?r.blob().then(b=>new Response(b,{status:r.status,statusText:r.statusText,headers:r.headers})):Promise.resolve(r);
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(SHELL.map(u=>fetch(u==='index.html'?'./':u,{cache:'reload'})
+  .then(r=>{if(!r.ok) throw new Error(u); return clean(r);}).then(r=>c.put(u,r))))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 const sig=r=>r?(r.headers.get('etag')||'')+'|'+(r.headers.get('last-modified')||'')+'|'+(r.headers.get('content-length')||''):'';
-const doc=()=>caches.match('index.html').then(r=>r||caches.match('./'));
+const doc=()=>caches.match('index.html').then(r=>r||caches.match('./')).then(clean);
 /* comprueba en segundo plano si la página ha cambiado; solo avisa si el contenido es distinto de verdad */
 async function refreshDoc(){
   try{
-    const r=await fetch('index.html',{cache:'no-cache'}); if(!r||!r.ok) return;
+    const r=await fetch('./',{cache:'no-cache'}).then(clean); if(!r||!r.ok) return;
     const c=await caches.open(C), old=await c.match('index.html');
     if(old&&sig(old)===sig(r)&&sig(r)!=='||') return;
     let changed=false; if(old){const [a,b]=await Promise.all([old.clone().text(),r.clone().text()]); changed=a!==b;}
@@ -30,7 +34,7 @@ self.addEventListener('fetch',e=>{
   const req=e.request, u=new URL(req.url); if(req.method!=='GET'||u.origin!==location.origin) return;
   if(u.pathname===ROOT||u.pathname===ROOT+'index.html'){
     const cached=doc();
-    e.respondWith(cached.then(r=>r||fetch(req).then(n=>{if(n.ok){const cp=n.clone(); caches.open(C).then(c=>c.put('index.html',cp)).catch(()=>{});} return n;})));
+    e.respondWith(cached.then(r=>r||fetch(req).then(n=>{if(n.ok){clean(n.clone()).then(cp=>caches.open(C).then(c=>c.put('index.html',cp))).catch(()=>{});} return n;})));
     e.waitUntil(cached.then(r=>r?refreshDoc():null));
     return;
   }
