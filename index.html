@@ -915,12 +915,39 @@ nav.tabs a[aria-current="page"]{font-weight:600}
 .sec-morado .btn.ghost{background:rgba(255,255,255,.14);color:#fff}
 .sec-morado .sk{background:rgba(255,255,255,.10)}
 .sec-morado :focus-visible{outline-color:var(--acc)}
+/* Inicio, diseño 2 (órdenes de Sergio, 3/12): una sola franja arriba, «¿Cómo se calcula?», noticias en carrusel y el mercado en lila. */
+.avisoprueba,.avisoprecios{background:#fbf5df;color:#55496a;font-size:11.5px;line-height:1.4;border:0}
+.avisoprueba{padding:7px 16px 1px;gap:0}
+.avisoprueba b{display:inline-block;margin-right:5px;padding:1px 8px;border-radius:999px;background:var(--acc);color:var(--brand);font-size:10.5px;font-weight:700;vertical-align:1px}
+.avisoprecios{padding:2px 16px 8px;border-bottom:.5px solid rgba(0,0,0,.07)}
+details.calc summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:36px;font-size:13px;font-weight:600;color:var(--brand2)}
+details.calc summary::-webkit-details-marker{display:none}
+details.calc summary::before{content:"i";display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid currentColor;font:italic 800 11px/1 Georgia,serif}
+details.calc summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform var(--dur-2) var(--ease-out)}
+details.calc[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+details.calc>.tiny{margin:2px 0 0}
+.sec-morado details.calc summary{color:var(--acc)}
+.sec-morado details.calc>.tiny{color:rgba(255,255,255,.74)}
+.card.sec-lila{background:linear-gradient(180deg,#f1e8ff 0%,#e0d2fa 100%)}
+.sec-lila .pill-acc{background:rgba(91,43,181,.12);color:var(--brand)}
+.sec-lila .seg{background:rgba(91,43,181,.10)}
+.sec-lila .seg button[aria-pressed="true"]{box-shadow:0 2px 8px rgba(43,18,87,.18)}
+.sec-lila .mkt-hoy{background:rgba(255,255,255,.75)}
+.newsrail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:2px 14px 8px;scroll-padding:0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.newsrail::-webkit-scrollbar{display:none}
+.newsrail .news{flex:none;width:min(80%,290px);scroll-snap-align:start;min-height:168px;justify-content:flex-start;border:.5px solid rgba(43,18,87,.08)}
+.newsrail .news b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.newsrail a.news .small{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card.sec-vids{background:radial-gradient(130% 90% at 0% 0%,rgba(255,255,255,.45) 0%,rgba(255,255,255,0) 55%),linear-gradient(135deg,#ffe07a 0%,#f6c544 50%,#e2a52a 100%)}
+.sec-vids .pill-acc{background:rgba(43,18,87,.13)}
+.sec-vids .vid .th{box-shadow:0 8px 18px rgba(110,62,0,.30)}
+@media (prefers-reduced-motion:reduce){details.calc summary::after{transition:none}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top" id="top"></header>
-  <div class="avisoprueba" role="note"><span><b>Versión de prueba:</b> no es la versión definitiva y algunos datos pueden ser erróneos.</span></div>
+  <div class="avisoprueba" role="note"><span><b>Versión de prueba</b> no es la versión definitiva y algunos datos pueden ser erróneos.</span></div>
   <p class="avisoprecios" role="note">Precios orientativos. La Funda no da consejos de inversión.</p>
   <main class="view" id="view" tabindex="-1"></main>
 </div>
@@ -2316,7 +2343,7 @@ function drawMkt(){
     <div class="seg sm" id="mktR" role="group" aria-label="Periodo">${MKR.map(r=>`<button type="button" data-r="${r[0]}" aria-pressed="${r[0]===rk}">${r[1]}</button>`).join('')}</div>
     <p class="small">${y1!==null?`En el último año el mercado ha ${y1>=0?'subido':'bajado'} un <b>${pc0(Math.abs(y1))}</b>`:''}${dmx<-0.02?` y está un <b>${pc0(-dmx)}</b> por debajo de su máximo, de ${fmonth(mx.m)}.`:' y está en máximos.'} En los últimos tres meses, ${sgn(c3)}.</p>
     <div class="mkt-hoy" id="mktHoy"><span class="small muted">Cargando los precios de hoy…</span></div>
-    <p class="tiny">Índice de precio, mes a mes, de ${M.n.toLocaleString('es-ES')} cartas sin graduar de colecciones de 2019 a 2026, sin contar el primer año de cada una (en el que casi todas bajan). Estudio de La Funda, hasta ${fmonth(last.m)}.</p>`;
+    <details class="calc"><summary>¿Cómo se calcula?</summary><p class="tiny">Índice de precio, mes a mes, de ${M.n.toLocaleString('es-ES')} cartas sin graduar de colecciones de 2019 a 2026, sin contar el primer año de cada una (en el que casi todas bajan). Estudio de La Funda, hasta ${fmonth(last.m)}.</p></details>`;
   const c=$('mktC'); c.innerHTML=mktSVG(sr,Math.max(300,Math.floor(c.clientWidth)||330));
   $('mktR').addEventListener('click',e=>{const b=e.target.closest('[data-r]'); if(!b) return; lsSet0('lf-app-mkt-r',b.dataset.r); drawMkt();});
   fillHoy();
@@ -2390,7 +2417,7 @@ function tierRows(R){
   return `${R.rows.length?`<div class="list">${R.rows.map((r,i)=>row(r,i,false)).join('')}</div>`:''}
     ${near.length?`<p class="small tier-sub">${R.part?`<b>De las ${R.part} que hemos mirado hoy, ${R.rows.length?(R.rows.length===1?'una cumple':R.rows.length+' cumplen'):'ninguna cumple'} las dos cosas</b>${R.rows.length?'.':' (precio asentado y subiendo).'}`:R.rows.length?(R.rows.length===1?'<b>Solo una cumple hoy las dos cosas.</b>':`<b>Solo ${R.rows.length} cumplen hoy las dos cosas.</b>`):'<b>Hoy ninguna cumple las dos cosas</b> (precio asentado y subiendo).'} ${near.length===1?'La que más se acerca:':'Las que más se acercan:'}</p><div class="list">${near.map((r,i)=>row(r,i,true)).join('')}</div>`:''}
     ${R.old?`<div class="errbox" role="status"><b>No hemos podido comprobar los precios de hoy.</b><span class="small">Son los precios guardados del ${fdate(HD.cmDate)}; la subida es frente a su media de 30 días.</span><button class="btn out sm" type="button" id="tierRetry">Volver a intentarlo</button></div>`:''}
-    <p class="tiny">${R.rows.length?'Con número: cumplen las dos cosas, precio asentado (verde) y subiendo. ':''}${near.length?'Con «~»: no las cumplen las dos, pero son las más cercanas; cada una lleva su color y su cambio de verdad. ':''}Subida: la media de su última semana frente a la de su último mes. Se calcula una vez al día. Es un dato orientativo, no un consejo de inversión.</p>`;
+    <p class="tiny">Es un dato orientativo, no un consejo de inversión.</p><details class="calc"><summary>¿Cómo se calcula?</summary><p class="tiny">${R.rows.length?'Con número: cumplen las dos cosas, precio asentado (verde) y subiendo. ':''}${near.length?'Con «~»: no las cumplen las dos, pero son las más cercanas; cada una lleva su color y su cambio de verdad. ':''}Subida: la media de su última semana frente a la de su último mes. Se calcula una vez al día.</p></details>`;
 }
 function drawTiers(){
   const el=$('tiers'); if(!el) return; let k=lsGet0('lf-app-tier','s2'); const t=TIERS.find(x=>x.k===k)||TIERS[1];
@@ -2436,9 +2463,8 @@ if(window.LF_PWA&&/^https?:$/.test(location.protocol)) fetch('contenido.json',{c
   if(!C||JSON.stringify(C)===JSON.stringify(window.LF_CONTENT)) return; const was=regNeeded(); applyContent(C); if(was!==regNeeded()||regNeeded()){route(); return;} if(needInstall()) return; const h=location.hash; if(h===''||h==='#'||h==='#inicio') viewHome(); else if(h.startsWith('#scouting')&&!document.querySelector('#sheet:not([hidden])')) route();}).catch(()=>{});
 function newsHTML(){
   const it=n=>`<${n.u?`a href="${esc(n.u)}" target="_blank" rel="noopener"`:'div'} class="news"><div class="row" style="gap:8px">${n.tag?`<span class="pill-acc news-tag">${esc(n.tag)}</span>`:''}<span class="tiny">${fdate(n.d)}</span></div><b>${esc(n.t)}</b><span class="small muted">${esc(n.x)}</span></${n.u?'a':'div'}>`;
-  return `<h2>Noticias del mundo Pokémon</h2><div class="newslist">${NEWS.slice(0,4).map(it).join('')}</div>
-    ${NEWS.length>4?`<details class="more"><summary>Ver ${NEWS.length-4} noticias más</summary><div class="newslist" style="margin-top:10px">${NEWS.slice(4).map(it).join('')}</div></details>`:''}
-    <p class="tiny">Actualizadas el ${fdate(NEWS_DATE)}. Toca una para leerla entera.</p>`;
+  return `<div class="row" style="justify-content:space-between"><h2>Noticias del mundo Pokémon</h2>${NEWS.length>1?`<span class="pill-acc">${NEWS.length} noticias</span>`:''}</div><div class="newsrail" role="list">${NEWS.map(it).join('')}</div>
+    <p class="tiny">Actualizadas el ${fdate(NEWS_DATE)}. Desliza para ver más y toca una para leerla entera.</p>`;
 }
 /* ---------- los vídeos de La Funda ---------- */
 function videosHTML(){
@@ -2453,7 +2479,7 @@ function viewHome(){
   $('view').innerHTML=`
     <section class="card sec-vids">${videosHTML()}</section>
     <h1 class="htitle">Hoy en el mercado</h1>
-    <section class="card" id="mkt"></section>
+    <section class="card sec-lila" id="mkt"></section>
     <section class="card sec-morado" id="tiers"></section>
     <section class="card"><h2>${coming?'Próximos eventos':'Últimos lanzamientos'}</h2>${coming?'':'<p class="small muted">Todavía no hay fechas nuevas anunciadas. Estos son los últimos:</p>'}<div class="rel">${nx.map(relRow).join('')}</div>
       <a class="btn ghost sm" href="#tool/lanz">Ver todos y qué hacer</a></section>
