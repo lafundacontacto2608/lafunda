@@ -890,6 +890,31 @@ nav.tabs a[aria-current="page"]{font-weight:600}
 .cp-cart .cp-vs b:not(.cp-chg){color:var(--acc)}
 .cp-cart details.more{background:rgba(255,255,255,.7)}
 .cp-cart :focus-visible{outline-color:var(--on-acc)}
+/* Inicio con color (orden de Sergio, 3/12): «Los vídeos de La Funda» en amarillo apagado y «Cartas que suben» en morado.
+   Las tarjetas de carta siguen blancas dentro del morado, para que los precios y los colores se lean igual. */
+.card.sec-vids{background:linear-gradient(180deg,#f6ecc6 0%,#ecdda0 100%);color:var(--brand)}
+.sec-vids h2{color:var(--brand)}
+.sec-vids .pill-acc{background:rgba(43,18,87,.10);color:var(--brand);font-weight:600}
+.sec-vids .vid{color:var(--brand)}
+.sec-vids .vid .th{box-shadow:0 6px 16px rgba(92,61,0,.20)}
+.sec-vids :focus-visible{outline-color:var(--brand)}
+.card.sec-morado{color:#fff;background:radial-gradient(120% 80% at 100% 0%,rgba(91,43,181,.95) 0%,rgba(91,43,181,0) 62%),linear-gradient(165deg,#34166b 0%,#2b1257 55%,#200b44 100%)}
+.sec-morado h2{color:#fff}
+.sec-morado .tierpill{background:rgba(255,255,255,.13);color:#fff}
+.sec-morado .tiers button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.30);color:#fff}
+.sec-morado .tiers button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--brand);box-shadow:0 4px 14px rgba(255,210,63,.30)}
+.sec-morado .tier-info{color:rgba(255,255,255,.80)}
+.sec-morado .tier-info b{color:var(--acc)}
+.sec-morado .tiers .stars{color:#fff}
+.sec-morado .tiers button[aria-pressed="true"] .stars{color:var(--brand)}
+.sec-morado .tier-info b.stars{color:var(--acc)}
+.sec-morado .tier-sub{color:rgba(255,255,255,.88)}
+.sec-morado .tier-sub b{color:#fff}
+.sec-morado #tierBody>.tiny,.sec-morado #tierBody>.small.muted{color:rgba(255,255,255,.74)}
+.sec-morado .item{box-shadow:0 6px 18px rgba(12,3,32,.30)}
+.sec-morado .btn.ghost{background:rgba(255,255,255,.14);color:#fff}
+.sec-morado .sk{background:rgba(255,255,255,.10)}
+.sec-morado :focus-visible{outline-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -2426,10 +2451,10 @@ function viewHome(){
   header('');
   const d0=new Date(Date.now()-10*864e5).toISOString().slice(0,10), coming=LAUNCHES.some(l=>l.d>=today()), nx=coming?LAUNCHES.filter(l=>l.d>=d0).slice(0,4):LAUNCHES.slice(-2);
   $('view').innerHTML=`
-    <section class="card">${videosHTML()}</section>
+    <section class="card sec-vids">${videosHTML()}</section>
     <h1 class="htitle">Hoy en el mercado</h1>
     <section class="card" id="mkt"></section>
-    <section class="card" id="tiers"></section>
+    <section class="card sec-morado" id="tiers"></section>
     <section class="card"><h2>${coming?'Próximos eventos':'Últimos lanzamientos'}</h2>${coming?'':'<p class="small muted">Todavía no hay fechas nuevas anunciadas. Estos son los últimos:</p>'}<div class="rel">${nx.map(relRow).join('')}</div>
       <a class="btn ghost sm" href="#tool/lanz">Ver todos y qué hacer</a></section>
     <section class="card">${newsHTML()}</section>
