@@ -982,10 +982,11 @@ details.calc>.tiny{margin:2px 0 0}
 .potd-stage.play .potd-sp{animation:potdSp 3.4s ease-out forwards}
 .potd-stage.play .potd-flash{animation:potdFlash 3.4s linear forwards}
 .potd-stage.play .potd-atk{animation:potdAtk 3.4s cubic-bezier(.3,1.5,.5,1) forwards}
-.potd-stage.done .potd-end{opacity:1}
+.potd-stage.done .potd-card{opacity:1;animation:potdIdle 3.2s ease-in-out infinite}
 .potd-stage.calm .potd-card{opacity:1}
-.potd-stage.calm .potd-end{display:none}
-@keyframes potdCard{0%{opacity:0;transform:translateX(170%) rotate(20deg) scale(.6)}14%{opacity:1;transform:translateX(0) rotate(-3deg) scale(1)}22%{transform:translateY(-8px) rotate(0) scale(1)}30%{transform:translateY(0) rotate(0) scale(1)}36%{transform:translateX(16px) rotate(5deg) scale(.98)}42%{transform:translateX(-46px) rotate(-7deg) scale(1.08)}50%{transform:translateX(0) rotate(0) scale(1)}70%{opacity:1;transform:translateX(0) rotate(0) scale(1)}78%{opacity:1;transform:translateX(10px) translateY(-6px) rotate(4deg) scale(1)}100%{opacity:0;transform:translateX(-230%) translateY(-40px) rotate(-24deg) scale(.7)}}
+.potd-end{display:none}
+@keyframes potdCard{0%{opacity:0;transform:translateX(170%) rotate(20deg) scale(.6)}14%{opacity:1;transform:translateX(0) rotate(-3deg) scale(1)}22%{transform:translateY(-8px) rotate(0) scale(1)}30%{transform:translateY(0) rotate(0) scale(1)}36%{transform:translateX(16px) rotate(5deg) scale(.98)}42%{transform:translateX(-46px) rotate(-7deg) scale(1.08)}50%{transform:translateX(6px) rotate(2deg) scale(1)}58%{transform:translateX(0) rotate(0) scale(1.03)}100%{opacity:1;transform:none}}
+@keyframes potdIdle{0%,100%{transform:none}50%{transform:translateY(-6px) rotate(-1deg)}}
 @keyframes potdGlow{0%,14%{opacity:0;transform:scale(.6)}24%{opacity:.35;transform:scale(1)}36%{opacity:.6;transform:scale(1.15)}44%{opacity:.85;transform:scale(1.3)}60%{opacity:.3;transform:scale(1)}80%,100%{opacity:0;transform:scale(.8)}}
 @keyframes potdBeam{0%,40%{opacity:0;transform:scaleX(0)}43%{opacity:1;transform:scaleX(1)}50%,100%{opacity:0;transform:scaleX(1.05)}}
 @keyframes potdRing{0%,42%{opacity:0;transform:scale(.2)}45%{opacity:1;transform:scale(.6)}58%,100%{opacity:0;transform:scale(2.6)}}
@@ -998,6 +999,25 @@ details.calc>.tiny{margin:2px 0 0}
 .potd-pr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;flex:none}
 .potd-pr b{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.potd-stage,.potd-stage *{animation:none!important}}
+/* Pokémon del día en carrusel: la carta y el gráfico de su precio; pasa cada 20 s (Sergio, 3/12) */
+.potd-car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.potd-car::-webkit-scrollbar{display:none}
+.potd-car>*{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.potd-car .potd-stage{height:auto;min-height:240px}
+.potd-chart{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:16px;background:linear-gradient(180deg,#f6f1ff 0%,#e9dffb 100%)}
+.potd-ct{display:flex;flex-direction:column;gap:1px}
+.potd-ct b{font-size:15px;font-weight:800}
+.potd-svg svg{display:block;width:100%;height:auto}
+.potd-chart>.tiny{margin:0}
+.potd-dots{display:flex;justify-content:center;gap:6px;margin-top:-2px}
+.potd-dots i{width:7px;height:7px;border-radius:99px;background:var(--line2);transition:width .3s var(--ease-out),background .3s var(--ease-out)}
+.potd-dots i.on{width:20px;background:var(--brand2)}
+@media (prefers-reduced-motion:reduce){.potd-dots i{transition:none}}
+/* Vídeos de Inicio: entrada de corrido y brillo en la miniatura (Sergio, 3/12) */
+.sec-vids.vprep .vid{opacity:0;transform:translateX(64px);transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1);transition-delay:calc(min(var(--i,0),12)*90ms)}
+.sec-vids.vprep.vin .vid{opacity:1;transform:none}
+.sec-vids.vin .vid .th::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:vidShine .9s ease forwards;animation-delay:calc(min(var(--i,0),12)*90ms + .35s)}
+@keyframes vidShine{to{transform:translateX(120%)}}
 </style>
 </head>
 <body>
@@ -2152,7 +2172,7 @@ const RV=(()=>{
     el.style.transitionDelay=d+'ms'; el.classList.add('in');
     let fin=false; const done=()=>{if(fin) return; fin=true; el.classList.remove('rv','in'); el.style.transitionDelay='';};
     el.addEventListener('transitionend',done,{once:true}); setTimeout(done,800+d);});},{rootMargin:'0px 0px -6% 0px',threshold:0.04});
-  const SEL=['.card','.item','.news','.vid','.tool','.rel>*'].map(s=>'#view '+s).join(',');
+  const SEL=['.card','.item','.news','.tool','.rel>*'].map(s=>'#view '+s).join(',');
   const scan=()=>{v.querySelectorAll(SEL).forEach(el=>{if(el.dataset.rv) return; el.dataset.rv='1'; el.classList.add('rv'); io.observe(el);});};
   let pend=false; new MutationObserver(()=>{if(pend) return; pend=true; requestAnimationFrame(()=>{pend=false; scan();});}).observe(v,{childList:true,subtree:true});
   return {scan};
@@ -2566,7 +2586,7 @@ function newsHTML(){
 /* ---------- los vídeos de La Funda ---------- */
 function videosHTML(){
   return `<div class="row" style="justify-content:space-between"><h2>Los vídeos de La Funda</h2><a class="pill-acc" href="${YT}" target="_blank" rel="noopener" style="text-decoration:none">Ver todos</a></div>
-    <div class="vids">${VIDEOS.map(([id,t,d])=>`<a class="vid" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener"${t?'':' aria-label="Ver el vídeo en YouTube"'}><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg" alt="" ${IMGERR}>${d?`<i>${esc(d)}</i>`:''}</span>${t?`<b>${esc(t)}</b>`:''}</a>`).join('')}</div>`;
+    <div class="vids">${VIDEOS.map(([id,t,d],i)=>`<a class="vid" style="--i:${i}" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener"${t?'':' aria-label="Ver el vídeo en YouTube"'}><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg" alt="" ${IMGERR}>${d?`<i>${esc(d)}</i>`:''}</span>${t?`<b>${esc(t)}</b>`:''}</a>`).join('')}</div>`;
 }
 function fillHoy(){const T=THERMO, el=$('mktHoy'); if(!T||!el) return; const t=thermoText(T);
   el.innerHTML=`<span class="big ${T.med>0.02?'up':T.med<-0.02?'down':''}">${(T.med>=0?'+':'−')+Math.abs(Math.round(T.med*100))} %</span><span class="small"><b>Hoy: ${t.title.toLowerCase()}.</b> ${T.up} de ${T.rows.length} cartas de referencia suben y ${T.down} bajan frente a su media de 30 días. <a href="#tool/termo">Ver cuáles</a></span>`;}
@@ -2597,19 +2617,42 @@ function potdHTML(c,nm,atk,col,live){
   const cm=live?live.cm:c.cm, p=cm.trend, ch=cm.trend&&cm.avg30?cm.trend/cm.avg30-1:null;
   const src=/\.(webp|png|jpg)$/.test(c.image)?c.image:c.image+'/high.webp';
   return `<div class="row" style="justify-content:space-between"><h2>Pokémon del día</h2><span class="pill-acc">${fdate(today())}</span></div>
-    <div class="potd-stage" id="potdStage" style="--tc:${col}" aria-hidden="true"><i class="potd-glow"></i><i class="potd-beam"></i><i class="potd-ring"></i>${[0,45,90,135,180,225,270,315].map(a=>`<i class="potd-sp" style="--a:${a}deg"></i>`).join('')}<i class="potd-flash"></i>
-      <img class="potd-card" src="${esc(src)}" alt="" ${IMGERR}>${atk?`<b class="potd-atk">¡${esc(atk.n)}!</b>`:''}<div class="potd-end"><b>${esc(nm)}</b><span>Pokémon del día</span></div></div>
+    <div class="potd-car" id="potdCar" aria-label="Pokémon del día: carta y gráfico de su precio"><div class="potd-stage" id="potdStage" style="--tc:${col}" aria-hidden="true"><i class="potd-glow"></i><i class="potd-beam"></i><i class="potd-ring"></i>${[0,45,90,135,180,225,270,315].map(a=>`<i class="potd-sp" style="--a:${a}deg"></i>`).join('')}<i class="potd-flash"></i>
+      <img class="potd-card" src="${esc(src)}" alt="" ${IMGERR}>${atk?`<b class="potd-atk">¡${esc(atk.n)}!</b>`:''}<div class="potd-end"><b>${esc(nm)}</b><span>Pokémon del día</span></div></div>${potdChartSlide(c)}</div>${hist(c.id)?'<div class="potd-dots" id="potdDots" aria-hidden="true"><i class="on"></i><i></i></div>':''}
     <div class="potd-info"><div class="grow"><b class="potd-nm">${esc(nm)}</b><div class="small muted">${esc(c.setName||'')}${c.localId?' · '+esc(c.localId):''}</div>${atk?`<div class="small">Su ataque: <b>${esc(atk.n)}</b>${atk.d?' · '+esc(atk.d)+' de daño':''}</div>`:''}</div>
       <div class="potd-pr">${p?`<b>${eurS(p)}</b><span class="tiny">${live?'hoy en Cardmarket':'último precio guardado'}</span>${ch!==null?`<span class="chg" style="color:${ch>=0?'var(--up)':'var(--down)'}">${sgn(ch)} en 30 días</span>`:''}`:'<span class="tiny">Sin precio hoy</span>'}</div></div>
     <div class="row" style="gap:8px"><a class="btn out sm" href="#carta/en/${encodeURIComponent(c.id)}">Ver su ficha</a><button class="btn ghost sm" type="button" id="potdAgain">▶ Otra vez</button></div>`;
 }
+function potdChartSlide(c){
+  const H=hist(c.id); if(!H) return '';
+  return `<div class="potd-chart" id="potdChart" data-id="${esc(c.id)}"><div class="potd-ct"><b>Su precio desde que salió</b><span class="tiny">Hoy está ${sgn(H.now/H.p0-1)} frente a su precio de salida</span></div><div class="potd-svg"></div><p class="tiny">Precio mensual sin graduar. Estudio de La Funda, hasta ${fmonth(HD.now)}.</p></div>`;
+}
 function potdArm(){
-  const st=$('potdStage'), ag=$('potdAgain'); if(!st) return;
-  if(mktCalm()){st.classList.add('calm'); if(ag) ag.hidden=true; return;}
-  const play=()=>{st.classList.remove('play','done'); void st.offsetWidth; st.classList.add('play'); clearTimeout(potdArm._t); potdArm._t=setTimeout(()=>{if(st.isConnected) st.classList.add('done');},3450);};
-  if(ag) ag.addEventListener('click',play);
+  const st=$('potdStage'), ag=$('potdAgain'), car=$('potdCar'), pc=$('potdChart'); if(!st) return;
+  const calm=mktCalm(); let cur=0;
+  if(pc){const H=hist(pc.dataset.id), box=pc.querySelector('.potd-svg'); if(H&&box) box.innerHTML=histSVG(H,Math.max(260,(Math.floor(pc.clientWidth)-24)||300),1e9,null);}
+  const play=()=>{if(calm) return; st.classList.remove('play','done'); void st.offsetWidth; st.classList.add('play'); clearTimeout(potdArm._t); potdArm._t=setTimeout(()=>{if(st.isConnected) st.classList.add('done');},3450);};
+  const drawLine=()=>{if(calm||!pc) return; const pl=pc.querySelector('polyline'); if(!pl||!pl.getTotalLength) return; const L=pl.getTotalLength();
+    pl.style.transition='none'; pl.style.strokeDasharray=L; pl.style.strokeDashoffset=L; void pl.getBoundingClientRect(); pl.style.transition='stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)'; pl.style.strokeDashoffset='0';};
+  if(calm) st.classList.add('calm');
+  if(ag){if(calm) ag.hidden=true; else ag.addEventListener('click',()=>{if(car&&cur!==0) car.scrollTo({left:0,behavior:'smooth'}); else play();});}
+  if(car&&car.children.length>1){
+    const dots=[...document.querySelectorAll('#potdDots i')];
+    car.addEventListener('scroll',()=>{clearTimeout(car._s); car._s=setTimeout(()=>{const k=Math.round(car.scrollLeft/Math.max(1,car.clientWidth)); if(k===cur) return; cur=k; dots.forEach((d,j)=>d.classList.toggle('on',j===k)); if(k===0) play(); else drawLine();},120);},{passive:true});
+    clearInterval(potdArm._i);
+    if(!calm){const tick=()=>{if(!car.isConnected){clearInterval(potdArm._i); return;} if(document.hidden) return; car.scrollTo({left:car.clientWidth*((cur+1)%car.children.length),behavior:'smooth'});};
+      potdArm._i=setInterval(tick,20000); car.addEventListener('pointerdown',()=>{clearInterval(potdArm._i); potdArm._i=setInterval(tick,20000);},{passive:true});}
+  }
+  if(calm) return;
   if(!window.IntersectionObserver){play(); return;}
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect(); setTimeout(play,250);}},{threshold:0.55}); io.observe(st);
+}
+/* Vídeos de Inicio: entran de corrido desde la derecha y les cruza un brillo (Sergio, 3/12) */
+function vidsArm(){
+  const s=document.querySelector('#view .sec-vids'); if(!s||mktCalm()||!window.IntersectionObserver) return;
+  const n=s.querySelectorAll('.vid').length; if(!n) return; s.classList.add('vprep');
+  const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting)) return; io.disconnect(); s.classList.add('vin');
+    setTimeout(()=>s.classList.remove('vprep','vin'),1400+90*Math.min(n,12));},{threshold:0.25}); io.observe(s);
 }
 function viewHome(){
   header('');
@@ -2624,7 +2667,7 @@ function viewHome(){
       <a class="btn ghost sm" href="#tool/lanz">Ver todos y qué hacer</a></section>
     <section class="card">${newsHTML()}</section>
     <p class="note">Herramienta informativa de La Funda. Las señales y precios son orientativos: no es asesoramiento financiero ni fiscal.</p>`;
-  drawMkt(); drawTiers(); drawPotd();
+  drawMkt(); drawTiers(); drawPotd(); vidsArm();
   const hoy=()=>loadThermo().then(fillHoy).catch(()=>{const el=$('mktHoy'); if(!el) return; el.innerHTML='<span class="small muted grow">No se han podido cargar los precios de hoy: no hay conexión o el servicio está saturado.</span><button class="btn out sm" type="button" id="hoyRetry">Reintentar</button>'; $('hoyRetry').addEventListener('click',()=>{el.innerHTML='<span class="small muted">Cargando…</span>'; hoy();});});
   hoy();
   refreshAll();
