@@ -231,6 +231,7 @@ nav.tabs a.fab svg{width:30px;height:30px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:60;max-width:90vw;text-align:center;box-shadow:var(--shadow2)}
 .empty{text-align:center;color:var(--mut);padding:18px 10px;font-size:14.5px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .note{font-size:12.5px;color:var(--mut2);line-height:1.45}
+.pr-duda{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--wait-bg);color:var(--wait);font-size:12.5px;line-height:1.4}
 .note a{color:var(--mut)}
 .sk{background:linear-gradient(90deg,var(--surface2),var(--surface),var(--surface2));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:16px;height:90px}
 @keyframes sk{to{background-position:-200% 0}}
@@ -920,7 +921,7 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 "use strict";
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.14.11 · 29 nov 2026';
+const APPV='2.14.12 · 3 dic 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1451,6 +1452,17 @@ async function loadFx(){
 }
 const usdEur=v=>v*((FX&&FX.r)||0.9);
 const usd=v=>v.toLocaleString('es-ES',{style:'currency',currency:'USD',maximumFractionDigits:v>=100?0:2});
+/* Precio en inglés (TCGplayer, EE. UU.) junto al de Cardmarket, que mezcla idiomas y estados (Sergio, 2/12). */
+const EN_DUDA=0.30;   /* se avisa si los dos precios se separan más de un 30 % (lo valida Datos) */
+const enEur=c=>c&&c.tp?usdEur(c.tp):null;
+function enHTML(c){
+  if(!c||c.snap) return '';
+  const t=c.cm&&c.cm.trend;
+  if(!c.tp) return t?'<div class="tiny">Sin precio solo de cartas en inglés.</div>':'';
+  const e=enEur(c), d=t?e/t-1:null;
+  return `<div class="small">En inglés (TCGplayer, EE. UU.): <b>${eurS(e)}</b> (${usd0(c.tp)})</div>`
+    +(d!==null&&Math.abs(d)>EN_DUDA?`<p class="pr-duda"><b>Precio a comprobar.</b> Cardmarket (todos los idiomas) y TCGplayer (inglés) se separan un ${Math.round(Math.abs(d)*100)} %. Antes de comprar o vender, mira en la tienda el precio de tu idioma y estado.</p>`:'');
+}
 const fxTxt=()=>`1 $ = ${((FX&&FX.r)||0.9).toLocaleString('es-ES',{maximumFractionDigits:3})} €${FX&&FX.d?' (cambio del '+fmtD(FX.d+'T12:00:00')+')':' (cambio aproximado)'}`;
 
 /* créditos gastados hoy en este dispositivo (el día empieza a las 00:00 UTC) */
@@ -2884,6 +2896,7 @@ async function viewCard(lang,id){
   let rel=c.releaseDate||'';
   if(!rel&&!c.snap){try{const s=await getSet(L,c.setId); rel=s.releaseDate; if(s.name) c.setName=s.name;}catch(e){}}
   if(!rel){const H=hist(id); if(H) rel=H.rel;}
+  if(c.tp&&!c.snap) await loadFx();   /* el precio en inglés se enseña en euros con el cambio del día */
   if(location.hash!==myHash) return;
   c.releaseDate=rel; if(c.cm.trend&&!c.snap) histAdd(c.id,c.cm.trend);
   let j=judgeCard(c,rel); CUR={kind:'card',c,j,lang:L};
@@ -2896,7 +2909,8 @@ async function viewCard(lang,id){
         ${rel?`<div class="tiny">Salió el ${fdate(rel)}</div>`:''}
         <div style="height:8px"></div>
         <div class="price">${cm.trend?eurS(cm.trend):'—'}</div>
-        <div class="small">${cm.trend?(c.snap?'precio guardado del '+fdate(cm.updated):'precio de hoy'):'sin precio'}${d30!==null&&!c.snap?` · <span class="chg" style="color:${d30>=0?'var(--up)':'var(--down)'}">${sgn(d30)} en 30 días</span>`:''}</div></div></div>
+        <div class="small">${cm.trend?(c.snap?'precio guardado del '+fdate(cm.updated):'precio de hoy')+' en Cardmarket (todos los idiomas)':'sin precio'}${d30!==null&&!c.snap?` · <span class="chg" style="color:${d30>=0?'var(--up)':'var(--down)'}">${sgn(d30)} en 30 días</span>`:''}</div>
+        ${enHTML(c)}</div></div>
     <section class="verd ${j.v}" id="verd" aria-live="polite">${verdInner(j,c)}</section>
     ${tuneHTML(c.id,'card')}
     ${j.t?`<section class="card"><label class="f" for="offer">¿Cuánto te piden?<input id="offer" class="inp" type="number" inputmode="decimal" autocomplete="off" enterkeyhint="done" min="0" step="0.01" placeholder="Precio en €"></label><div id="offerOut"></div></section>`:''}
@@ -2907,9 +2921,9 @@ async function viewCard(lang,id){
       <p class="tiny">Si sabes a cuánto salió, ponlo y recalculamos la señal. A partir de ahora la app guarda cada día el precio de las cartas que miras.</p>`:''}</section>
     ${!H&&(HH[c.id]||[]).length>=2?`<section class="card"><h2>Tu historial de precios</h2><div class="chart" id="ownchart"></div><p class="tiny">Un punto por cada día que has mirado esta carta en este móvil.</p></section>`:''}
     ${H?`<section class="card"><h2>Su precio desde que salió</h2><div class="chart" id="hchart"></div>
-      <div class="kv"><span>Desde que salió</span><span>${sgn(H.now/H.p0-1)}</span><span>Lo más bajo</span><span>${sgn(H.min/H.p0-1)} (${fmonth(addMonths(H.m0+'-15',H.iMin).slice(0,7))})</span><span>Últimos 3 meses</span><span>${H.ago3?sgn(H.now/H.ago3-1):'—'}</span>${cm.trend?`<span>Hoy</span><span>${eurS(cm.trend)}</span>`:''}${c.tp?`<span>Hoy en EE. UU.</span><span>${usd0(c.tp)}</span>`:''}</div>
+      <div class="kv"><span>Desde que salió</span><span>${sgn(H.now/H.p0-1)}</span><span>Lo más bajo</span><span>${sgn(H.min/H.p0-1)} (${fmonth(addMonths(H.m0+'-15',H.iMin).slice(0,7))})</span><span>Últimos 3 meses</span><span>${H.ago3?sgn(H.now/H.ago3-1):'—'}</span>${cm.trend?`<span>Hoy en Cardmarket (todos los idiomas)</span><span>${eurS(cm.trend)}</span>`:''}${c.tp?`<span>Hoy en inglés (TCGplayer, EE. UU.)</span><span>${eurS(enEur(c))} (${usd0(c.tp)})</span>`:''}</div>
       <p class="tiny">Evolución mensual de la carta sin graduar, en porcentaje, hasta ${fmonth(HD.now)}. Estudio de La Funda con ${Object.keys(HD.c).length.toLocaleString('es-ES')} cartas de 2019 a 2026.</p></section>`
-      :cm.trend&&!c.snap?`<section class="card"><h2>Su evolución reciente</h2><div class="chart" id="rchart"></div><div class="kv">${[['Hoy (tendencia)',cm.trend],['Media de ayer',cm.avg1],['Media de 7 días',cm.avg7],['Media de 30 días',cm.avg30],['La más barata a la venta',cm.low]].filter(r=>r[1]).map(r=>`<span>${r[0]}</span><span>${eurS(r[1])}</span>`).join('')}${c.tp?`<span>Hoy en EE. UU.</span><span>${usd0(c.tp)}</span>`:''}</div>
+      :cm.trend&&!c.snap?`<section class="card"><h2>Su evolución reciente</h2><div class="chart" id="rchart"></div><div class="kv">${[['Hoy en Cardmarket (tendencia, todos los idiomas)',cm.trend],['Media de ayer',cm.avg1],['Media de 7 días',cm.avg7],['Media de 30 días',cm.avg30]].filter(r=>r[1]).map(r=>`<span>${r[0]}</span><span>${eurS(r[1])}</span>`).join('')}${c.tp?`<span>Hoy en inglés (TCGplayer, EE. UU.)</span><span>${eurS(enEur(c))} (${usd0(c.tp)})</span>`:''}</div>
       <p class="tiny">No está en nuestro estudio: no tenemos su historial mensual.</p></section>`:''}
     <section class="card"><h2>Graduada</h2>
       ${H&&H.p10?`<p class="small">Con un <b>PSA 10</b> se vende por unas <b>${(Math.round(H.p10/H.now*10)/10).toLocaleString('es-ES')} veces</b> lo que vale sin graduar${cm.trend?`: unos <b>${eurS(cm.trend*H.p10/H.now)}</b> al precio de hoy (estimación)`:''}.${H.p10/H.now>=6?' Es un múltiplo alto: la nota 10 pesa mucho en su precio.':''}</p>`:''}
