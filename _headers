@@ -1,0 +1,7 @@
+# La Funda en Cloudflare Pages: cabeceras de seguridad para todas las direcciones (app-iniciorem-20261204).
+# frame-ancestors solo vale como cabecera (en la etiqueta meta de index.html no hace nada): ninguna web puede
+# meter La Funda dentro de un marco. nosniff: el navegador no adivina el tipo de un archivo. Sin HSTS por ahora.
+# El escudo CSP de index.html sigue igual: las dos políticas se suman y esta solo habla de los marcos.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff

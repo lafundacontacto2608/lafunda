@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Funda</title>
 <meta name="description" content="La Funda: cómo está el mercado de cartas Pokémon, un buscador con filtros y la señal de color de cada carta, tu colección real y tu scouting con la evolución de su precio.">
@@ -842,10 +843,10 @@ body.gated .app{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .inst-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4}
 .inst-ok{margin:0;padding:10px 12px;border-radius:12px;background:var(--good-bg);color:var(--good)}
 .inst-warn{margin:0;padding:10px 12px;border-radius:12px;background:var(--wait-bg);color:var(--wait)}
-.inst-link{appearance:none;background:none;border:0;padding:4px 0;min-height:24px;color:var(--brand2);text-decoration:underline;font:inherit;cursor:pointer}
+.inst-link{appearance:none;background:none;border:0;padding:4px 0;min-height:44px;display:inline-flex;align-items:center;color:var(--brand2);text-decoration:underline;font:inherit;cursor:pointer}
 /* 2.14.10 · diseño sobrio, tipo Apple (orden de Sergio): gris claro liso, tarjetas blancas planas, sombras neutras,
    letra menos gruesa, etiquetas sin mayúsculas y campos rellenos. El menú de abajo sigue morado y amarillo, translúcido. */
-:root{--bg:#f2f2f7;--surface2:#f2f2f7;--bg2:rgba(118,118,128,.12);--line:rgba(60,60,67,.13);--mut:#3c3c43;--mut2:#8a8a8e;
+:root{--bg:#f2f2f7;--surface2:#f2f2f7;--bg2:rgba(118,118,128,.12);--line:rgba(60,60,67,.13);--mut:#3c3c43;--mut2:#636366;
   --shadow:0 0 0 transparent;--shadow2:0 12px 32px rgba(0,0,0,.14)}
 body{background-image:none;-webkit-font-smoothing:antialiased}
 .card,.tool{border-radius:16px;box-shadow:none}
@@ -855,6 +856,7 @@ body{background-image:none;-webkit-font-smoothing:antialiased}
 .top h1,.pr,.scan b,.hero h2,.price,.verd .big,.verd .max,.hello b,.thermo .big,.rel .d b,.sum .big,.res .big,.sheet h3,.gco summary b,.htitle,.mkt-big b,.item .rank,.mkt-hoy .big,.tiers button b,.tier-info b,.item .pr,.tk b,.fg legend,.rescount b,.cp-gh b,.cp-gh .v,.cp-sr .r .cp-money,.cp-vs b,.cp-money,.cp-cover .nm,.cp-cover .val,.cp-cover.add b,.cp-cta b,.cp-pocket.empty,.cp-ph .pic,.cp-ph .pnm,.cp-scan b,.cp-add .nm,.cp-step button,.cp-mini::after,.cp-pgc .pp,.pgtot b,.okflash .ok,.okflash b,.fmore>summary,.cam-top b{font-weight:700}
 .pillbtn,.card h2,.sec-title,.btn,.v,.six,.item .nm,.seg button[aria-pressed="true"],.chip b,.chg,.verd .k,.qs li span b,.tl .nowlab,tr.best td,.rel .d span,.tag,.sum .two b,.badge,.tool b,.tool .pro,.flow .tot,.res .k,nav.tabs a[aria-current="page"],.pill-acc,#tuneBox summary,.news b,.vid .th i,.seg.colseg button,.seg.scoutseg button,.cp-sr .nm,.cp-k,.cp-chg,.cp-ex,.cp-pocket .ptag,.cp-pocket .qty,.cp-pocket .vv,.cp-li .nm,.cp-tabs button[aria-selected="true"],.cp-gc[aria-pressed="true"]::after,.cp-gc.has::before,.cp-setrow b,.cp-vchips button,.cp-step span,.cp-pgc em,.toast button,.errbox b,.avisoprueba-btn,.cm-dock{font-weight:600}
 .pill-acc{background:rgba(118,118,128,.12);color:var(--ink);text-transform:none;letter-spacing:0;font-size:12px;padding:4px 10px}
+.card.dark .pill-acc{background:rgba(255,255,255,.16);color:#fff}
 .pillbtn{background:rgba(255,255,255,.16);color:#fff}
 .btn{border-radius:12px}
 .btn.out{border:0;background:rgba(91,43,181,.10);color:var(--brand2)}
@@ -920,7 +922,7 @@ nav.tabs a[aria-current="page"]{font-weight:600}
 .avisoprueba{padding:7px 16px 1px;gap:0}
 .avisoprueba b{display:inline-block;margin-right:5px;padding:1px 8px;border-radius:999px;background:var(--acc);color:var(--brand);font-size:10.5px;font-weight:700;vertical-align:1px}
 .avisoprecios{padding:2px 16px 8px;border-bottom:.5px solid rgba(0,0,0,.07)}
-details.calc summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:36px;font-size:13px;font-weight:600;color:var(--brand2)}
+details.calc summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:13px;font-weight:600;color:var(--brand2)}
 details.calc summary::-webkit-details-marker{display:none}
 details.calc summary::before{content:"i";display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid currentColor;font:italic 800 11px/1 Georgia,serif}
 details.calc summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform var(--dur-2) var(--ease-out)}
@@ -929,6 +931,7 @@ details.calc>.tiny{margin:2px 0 0}
 .sec-morado details.calc summary{color:var(--acc)}
 .sec-morado details.calc>.tiny{color:rgba(255,255,255,.74)}
 .card.sec-lila{background:linear-gradient(180deg,#f1e8ff 0%,#e0d2fa 100%)}
+.card.sec-lila{--mut2:#545458}   /* F47: letra pequeña gris a 5,3:1 o más sobre el lila */
 .sec-lila .pill-acc{background:rgba(91,43,181,.12);color:var(--brand)}
 .sec-lila .seg{background:rgba(91,43,181,.10)}
 .sec-lila .seg button[aria-pressed="true"]{box-shadow:0 2px 8px rgba(43,18,87,.18)}
@@ -1056,7 +1059,7 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 "use strict";
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.15 · 3 dic 2026';
+const APPV='2.15.1 · 5 dic 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1189,7 +1192,7 @@ const CM_BAD=(()=>{const s=new Set(),g={}; if(!HD) return s; for(const id in HD.
 const cmOk=id=>!CM_BAD.has(String(id||''))&&!CM_SETS_NOFIAR.some(x=>String(id||'').startsWith(x+'-'));
 const BASE_YM=2020*12;
 function hist(id){
-  if(!HD||!HD.c[id]) return null;
+  if(!HD||!Object.prototype.hasOwnProperty.call(HD.c,id)) return null;
   const [m0i,s,p10,name,localId,img,setId,cmT,cmA30,cmLow,idp,rarity]=HD.c[id];
   const yi=BASE_YM+m0i, m0=`${Math.floor(yi/12)}-${String(yi%12+1).padStart(2,'0')}`;
   const v=s.filter(x=>x!=null); if(v.length<2) return null;
@@ -1641,7 +1644,7 @@ async function fetchGraded(c){
   const s=slimGraded(d); GG[k]=s; ggSave(); return s;
 }
 const ebaySold=(c,label)=>`https://www.ebay.es/sch/i.html?_nkw=${encodeURIComponent([label,c.name,c.localId].filter(Boolean).join(' '))}&LH_Sold=1&LH_Complete=1`;
-const ebayLinks=c=>`<p class="vlinks"><span>Ventas cerradas en eBay:</span> ${['PSA 10','PSA 9','BGS 9.5','CGC 10','SGC 10'].map(l=>`<a href="${ebaySold(c,l)}" target="_blank" rel="noopener">${l.replace('.',',')}</a>`).join('')}</p>`;
+const ebayLinks=c=>`<p class="vlinks"><span>Ventas cerradas en eBay:</span> ${['PSA 10','PSA 9','BGS 9.5','CGC 10','SGC 10'].map(l=>`<a href="${ebaySold(c,l)}" target="_blank" rel="noopener noreferrer">${l.replace('.',',')}</a>`).join('')}</p>`;
 function gradedHTML(G,c){
   if(!G.rows||!G.rows.length) return '<p class="p-txt">No hay ventas registradas de esta carta graduada. Pasa con cartas poco buscadas o muy recientes.</p>'+ebayLinks(c);
   const raw=c.cm&&c.cm.trend, by={}; G.rows.forEach(r=>{(by[r.co]=by[r.co]||[]).push(r);});
@@ -1822,7 +1825,7 @@ const IC={
 const TOOLI={
   gano:'M17 6a7 7 0 1 0 0 12 M4 10h9 M4 14h9', graduo:'M6 3h12v18H6z M9 7h6 M9 11h6', abro:'M3 8l9-4 9 4v9l-9 4-9-4z M3 8l9 4 9-4 M12 12v9',
   tengo:'M3 7h18v12H3z M16 13h3 M3 7l3-3h12l3 3', termo:'M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z', lanz:'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4',
-  falsas:'M11 5a6 6 0 1 0 0 12a6 6 0 1 0 0-12z M20 20l-4.5-4.5', ajustes:'M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'};
+  falsas:'M11 5a6 6 0 1 0 0 12a6 6 0 1 0 0-12z M20 20l-4.5-4.5', cuenta:'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0', ajustes:'M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'};
 const toolIcon=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TOOLI[k]}"/></svg>`;
 const thumbBox=t=>`<span class="thumb" aria-hidden="true">${bxIcon(t)}</span>`;
 const IMGPH="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 63 88'%3E%3Crect x='1' y='1' width='61' height='86' rx='5' fill='%23f1eef8' stroke='%23cbbcf0' stroke-width='2'/%3E%3Ccircle cx='31.5' cy='44' r='11' fill='none' stroke='%23cbbcf0' stroke-width='3'/%3E%3Cpath d='M20.5 44h22' stroke='%23cbbcf0' stroke-width='3'/%3E%3C/svg%3E";
@@ -2099,7 +2102,7 @@ function viewReg(){
 function viewPriv(){
   header('Aviso legal y privacidad',{back:true,to:'inicio'});
   const R=REG, m=R?`<a href="mailto:${esc(R.mail)}">${esc(R.mail)}</a>`:'';
-  $('view').innerHTML=`<section class="card priv"><h2>Aviso legal</h2><p class="small"><b>Titular.</b> Sergio Ramos Torres (España). <b>Contacto:</b> lafundacontacto2608@gmail.com.</p><p class="small"><b>Si nos escribes.</b> Tu mensaje a lafundacontacto2608@gmail.com se guarda en Gmail (Google) y lo ordenamos y contestamos con ayuda de una herramienta de IA (Claude, de Anthropic). Lo usamos solo para contestarte y lo borramos a los 12 meses.</p><p class="small">La Funda es una app gratuita e informativa sobre precios de cartas Pokémon. No está afiliada a Nintendo, The Pokémon Company, Game Freak ni Creatures; las marcas y las imágenes de las cartas son de sus dueños.</p></section><section class="card priv"><h2>Condiciones de la beta</h2><ul class="small"><li>Es una versión de prueba y gratis. Puede fallar, cambiar o cerrarse sin aviso.</li><li>Los precios son orientativos y vienen de servicios externos (TCGdex, que recoge precios de Cardmarket y TCGplayer). Pueden llegar tarde o estar mal.</li><li>No es asesoramiento financiero ni fiscal. Lo que hagas con tus cartas lo decides tú.</li><li>Es para uso personal. No copies ni revendas los datos de la app.</li><li>Dudas o fallos: lafundacontacto2608@gmail.com.</li></ul></section><section class="card priv"><h2>Lo que se queda en tu móvil</h2>
+  $('view').innerHTML=`<section class="card priv"><h2>Aviso legal</h2><p class="small"><b>Titular.</b> Sergio Ramos Torres (España). <b>Contacto:</b> lafundacontacto2608@gmail.com.</p><p class="small"><b>Si nos escribes.</b> Tu mensaje a lafundacontacto2608@gmail.com se guarda en Gmail (Google) y lo ordenamos y contestamos con ayuda de una herramienta de IA (Claude, de Anthropic). Lo usamos solo para contestarte y lo borramos a los 12 meses.</p><p class="small"><b>Comentarios del test.</b> Si mandas un comentario con «Enviar» en «Danos tu opinión», llega a un formulario de Google (Google Forms) de La Funda: el comentario, qué tipo es, la pantalla y la versión de la app, sin tu nombre ni tu correo. Google lo guarda por encargo nuestro y, como cualquier web, ve la dirección IP de tu conexión. Lo usamos solo para mejorar la app.</p><p class="small">La Funda es una app gratuita e informativa sobre precios de cartas Pokémon. No está afiliada a Nintendo, The Pokémon Company, Game Freak ni Creatures; las marcas y las imágenes de las cartas son de sus dueños.</p></section><section class="card priv"><h2>Condiciones de la beta</h2><ul class="small"><li>Es una versión de prueba y gratis. Puede fallar, cambiar o cerrarse sin aviso.</li><li>Los precios son orientativos y vienen de servicios externos (TCGdex, que recoge precios de Cardmarket y TCGplayer). Pueden llegar tarde o estar mal.</li><li>No es asesoramiento financiero ni fiscal. Lo que hagas con tus cartas lo decides tú.</li><li>Es para uso personal. No copies ni revendas los datos de la app.</li><li>Dudas o fallos: lafundacontacto2608@gmail.com.</li></ul></section><section class="card priv"><h2>Lo que se queda en tu móvil</h2>
       <p class="small">Tu colección, tu scouting, tu lista, tus recordatorios y tus ajustes se guardan solo en este navegador. No salen de tu móvil. Puedes borrarlos en Herramientas → Ajustes → «Borrar todos mis datos».</p></section>
     <section class="card priv"><h2>Tu correo</h2>${R?`
       <p class="small"><b>Quién lo guarda.</b> ${esc(R.who)}. Contacto: ${m}.</p>
@@ -2111,7 +2114,7 @@ function viewPriv(){
       <p class="small"><b>Tus derechos.</b> Puedes pedir ver, corregir o borrar tus datos, oponerte a su uso o retirar un permiso escribiendo a ${m}. Si crees que no lo hemos hecho bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>`
       :'<p class="small">La app no te pide el correo ni ningún otro dato personal.</p>'}</section>
     <section class="card priv"><h2>Servicios externos y cookies</h2>
-      <p class="small">La app no usa cookies de publicidad ni de seguimiento. Para funcionar pide precios (TCGdex y, si pones tu clave, PokemonPriceTracker), el cambio de moneda (Frankfurter), imágenes de cartas y miniaturas de vídeo (YouTube) a servicios externos. Si usas el escáner de cartas, la primera vez descarga el lector de texto (Tesseract) de la propia web. La app está alojada en GitHub Pages (GitHub, de Microsoft, EE. UU.). Estos servicios reciben tu dirección IP y datos técnicos del navegador (tipo de navegador y de móvil, idioma y qué archivo se pide), como cualquier web que visitas, solo para enviarte lo que pide la app. Base legal: nuestro interés legítimo en que la app funcione (art. 6.1.f del RGPD). No les mandamos tu correo, tu colección ni tus fotos: las fotos se leen en tu propio móvil.</p></section>
+      <p class="small">La app no usa cookies de publicidad ni de seguimiento. Para funcionar pide precios (TCGdex y, si pones tu clave, PokemonPriceTracker), el cambio de moneda (Frankfurter), imágenes de cartas y miniaturas de vídeo (YouTube) a servicios externos. Si usas el escáner de cartas, la primera vez descarga el lector de texto (Tesseract) de la propia web. La app está alojada en Cloudflare Pages (Cloudflare, Inc., EE. UU.), en lafunda.app. También se puede abrir desde GitHub Pages (GitHub, de Microsoft, EE. UU.). Cloudflare cuenta las visitas con Web Analytics, sin cookies y sin guardar nada en tu móvil. Estos servicios reciben tu dirección IP y datos técnicos del navegador (tipo de navegador y de móvil, idioma y qué archivo se pide), como cualquier web que visitas, solo para enviarte lo que pide la app. Cloudflare y GitHub pueden tratar estos datos en EE. UU., con las garantías del RGPD (Marco de Privacidad de Datos UE-EE. UU. o cláusulas tipo). Base legal: nuestro interés legítimo en que la app funcione (art. 6.1.f del RGPD). No les mandamos tu correo, tu colección ni tus fotos: las fotos se leen en tu propio móvil.</p></section>
     <p class="note">Texto ${REGTXT}. Solo para mayores de 14 años.</p>`;
 }
 /* el bloque de «Tu registro» de Ajustes */
@@ -2152,6 +2155,7 @@ function viewInstall(){
     <h2 class="inst-h">Cómo instalarla</h2><ol class="inst-steps">${steps}</ol>
     <p class="tiny">Si ya la tienes instalada, ábrela desde su icono en la pantalla de inicio. Si la abres desde el icono y te vuelve a salir esta pantalla, se guardó como acceso directo y no como app: borra el icono y vuelve a hacerlo eligiendo <b>Instalar app</b>${IOS?' (en iPhone, deja activado «Abrir como app web» si te lo pregunta)':''}.</p>
     <p class="tiny"><button class="inst-link" type="button" id="instWeb">¿No puedes instalarla? Úsala en el navegador</button></p>
+    <p class="tiny"><a class="inst-link" href="#privacidad">Aviso legal, condiciones y privacidad</a></p>
   </section>`;
   instRefresh();
   $('instWeb').addEventListener('click',()=>{_webOk=true; try{localStorage.setItem(INSTKEY,'1');}catch(e){} document.body.classList.remove('gated'); route();});
@@ -2581,7 +2585,7 @@ applyContent(window.LF_CONTENT);
 if(window.LF_PWA&&/^https?:$/.test(location.protocol)) fetch('contenido.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(C=>{
   if(!C||JSON.stringify(C)===JSON.stringify(window.LF_CONTENT)) return; const was=regNeeded(); applyContent(C); if(was!==regNeeded()||regNeeded()){route(); return;} if(needInstall()) return; const h=location.hash; if(h===''||h==='#'||h==='#inicio') viewHome(); else if(h.startsWith('#scouting')&&!document.querySelector('#sheet:not([hidden])')) route();}).catch(()=>{});
 function newsHTML(){
-  const it=n=>`<${n.u?`a href="${esc(n.u)}" target="_blank" rel="noopener"`:'div'} class="news"><div class="row" style="gap:8px">${n.tag?`<span class="pill-acc news-tag">${esc(n.tag)}</span>`:''}<span class="tiny">${fdate(n.d)}</span></div><b>${esc(n.t)}</b><span class="small muted">${esc(n.x)}</span></${n.u?'a':'div'}>`;
+  const it=n=>`<${n.u?`a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer"`:'div'} class="news"><div class="row" style="gap:8px">${n.tag?`<span class="pill-acc news-tag">${esc(n.tag)}</span>`:''}<span class="tiny">${fdate(n.d)}</span></div><b>${esc(n.t)}</b><span class="small muted">${esc(n.x)}</span></${n.u?'a':'div'}>`;
   return `<div class="row" style="justify-content:space-between"><h2>Noticias del mundo Pokémon</h2>${NEWS.length>1?`<span class="pill-acc">${NEWS.length} noticias</span>`:''}</div><div class="newsrail" role="list">${NEWS.map(it).join('')}</div>
     <p class="tiny">Actualizadas el ${fdate(NEWS_DATE)}. Desliza para ver más y toca una para leerla entera.</p>`;
 }
@@ -2601,23 +2605,34 @@ function potdPick(){
   let h=2166136261; for(const ch of today()) h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;
   return pool[h%pool.length];
 }
+/* Velocidad (Sergio, 4/12: «tarda mucho en cargar»): lf-potd-v1 guarda en el móvil el nombre, el ataque y el color
+   del Pokémon de hoy (datos públicos de la carta, nada de la persona): al volver a Inicio ese día sale al momento. */
+const POTDKEY='lf-potd-v1', potdSrc=c=>/\.(webp|png|jpg)$/.test(c.image)?c.image:c.image+'/high.webp';
 const potdTmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('tarda')),ms))]);
 async function drawPotd(){
   const el=$('potd'); if(!el) return; const x=potdPick(); if(!x){el.remove(); return;}
   const c=x.c; let nm=c.name, atk=null, col='#ffd23f', live=null;
+  try{const im=new Image(); im.src=potdSrc(c);}catch(e){}   /* la imagen se pide ya, a la vez que los datos */
+  const K=lsGet0(POTDKEY,null);   /* el mismo día y la misma carta: lo guardado, sin esperar a TCGdex (solo un color de la lista) */
+  if(K&&K.d===today()&&K.id===c.id&&typeof K.nm==='string'&&K.nm&&Object.values(POTD_C).includes(K.col)){
+    nm=S_.str(K.nm,60); col=K.col; if(K.atk&&typeof K.atk.n==='string'&&K.atk.n) atk={n:S_.str(K.atk.n,40),d:S_.str(String(K.atk.d==null?'':K.atk.d),8)};
+    const lc=cacheGet('en/'+c.id); if(lc&&cmOk(lc.id||c.id)&&lc.cm&&lc.cm.trend) live=lc;
+    el.innerHTML=potdHTML(c,nm,atk,col,live); potdArm(); return;
+  }
   el.innerHTML='<h2>Pokémon del día</h2><div class="sk" style="height:240px"></div>';
-  const [en,es,lv]=await Promise.allSettled([potdTmo(getJSON(`${API}/en/cards/${c.id}`),3500),potdTmo(getJSON(`${API}/es/cards/${c.id}`),3500),potdTmo(getCard('en',c.id),3500)]);
+  const [en,es,lv]=await Promise.allSettled([potdTmo(getJSON(`${API}/en/cards/${c.id}`),2500),potdTmo(getJSON(`${API}/es/cards/${c.id}`),2500),potdTmo(getCard('en',c.id),2500)]);
   if(en.status==='fulfilled'&&en.value){const d=en.value, t=(d.types||[])[0], a=(d.attacks||[]).find(a=>a&&typeof a.name==='string'&&a.name);
-    if(typeof t==='string'&&POTD_C[t]) col=POTD_C[t]; if(a) atk={n:S_.str(a.name,40),d:S_.str(String(a.damage==null?'':a.damage),8)};}
+    if(typeof t==='string'&&Object.prototype.hasOwnProperty.call(POTD_C,t)) col=POTD_C[t]; if(a) atk={n:S_.str(a.name,40),d:S_.str(String(a.damage==null?'':a.damage),8)};}
   if(es.status==='fulfilled'&&es.value){const d=es.value, a=(d.attacks||[]).find(a=>a&&typeof a.name==='string'&&a.name);
     if(typeof d.name==='string'&&d.name) nm=S_.str(d.name,60); if(a&&atk) atk.n=S_.str(a.name,40);}
   if(lv.status==='fulfilled'&&lv.value&&lv.value.cm&&lv.value.cm.trend) live=lv.value;
+  if(en.status==='fulfilled'&&en.value&&(es.status==='fulfilled'||/HTTP 404/.test(String(es.reason&&es.reason.message)))) lsSet0(POTDKEY,{d:today(),id:c.id,nm,atk,col});
   if(!el.isConnected) return;
   el.innerHTML=potdHTML(c,nm,atk,col,live); potdArm();
 }
 function potdHTML(c,nm,atk,col,live){
   const cm=live?live.cm:c.cm, p=cm.trend, ch=cm.trend&&cm.avg30?cm.trend/cm.avg30-1:null;
-  const src=/\.(webp|png|jpg)$/.test(c.image)?c.image:c.image+'/high.webp';
+  const src=potdSrc(c);
   return `<div class="row" style="justify-content:space-between"><h2>Pokémon del día</h2><span class="pill-acc">${fdate(today())}</span></div>
     <div class="potd-car" id="potdCar" aria-label="Pokémon del día: carta y gráfico de su precio"><div class="potd-stage" id="potdStage" style="--tc:${col}" aria-hidden="true"><i class="potd-glow"></i><i class="potd-beam"></i><i class="potd-ring"></i>${[0,45,90,135,180,225,270,315].map(a=>`<i class="potd-sp" style="--a:${a}deg"></i>`).join('')}<i class="potd-flash"></i>
       <img class="potd-card" src="${esc(src)}" alt="" ${IMGERR}>${atk?`<b class="potd-atk">¡${esc(atk.n)}!</b>`:''}<div class="potd-end"><b>${esc(nm)}</b><span>Pokémon del día</span></div></div>${potdChartSlide(c)}</div>${hist(c.id)?'<div class="potd-dots" id="potdDots" aria-hidden="true"><i class="on"></i><i></i></div>':''}
@@ -2631,19 +2646,23 @@ function potdChartSlide(c){
 }
 function potdArm(){
   const st=$('potdStage'), ag=$('potdAgain'), car=$('potdCar'), pc=$('potdChart'); if(!st) return;
-  const calm=mktCalm(); let cur=0;
+  const calm=mktCalm(); let cur=0, rearm=()=>{};   /* F49: «Otra vez» vuelve a contar los 20 s del carrusel */
   if(pc){const H=hist(pc.dataset.id), box=pc.querySelector('.potd-svg'); if(H&&box) box.innerHTML=histSVG(H,Math.max(260,(Math.floor(pc.clientWidth)-24)||300),1e9,null);}
-  const play=()=>{if(calm) return; st.classList.remove('play','done','intro'); void st.offsetWidth; st.classList.add('intro'); clearTimeout(potdArm._t); clearTimeout(potdArm._p); potdArm._p=setTimeout(()=>{if(!st.isConnected) return; st.classList.add('play'); potdArm._t=setTimeout(()=>{if(st.isConnected) st.classList.add('done');},3450);},1100);};
+  const img=st.querySelector('.potd-card'), imgOk=()=>!img||(img.complete&&img.naturalWidth>0);   /* la carta no entra vacía: espera a su imagen (3 s como mucho) */
+  const play=()=>{if(calm) return; st.classList.remove('play','done','intro'); void st.offsetWidth; st.classList.add('intro'); clearTimeout(potdArm._t); clearTimeout(potdArm._p);
+    const t0=Date.now(), enter=()=>{if(!st.isConnected) return; if(!imgOk()&&Date.now()-t0<3000){potdArm._p=setTimeout(enter,100); return;} st.classList.add('play'); potdArm._t=setTimeout(()=>{if(st.isConnected) st.classList.add('done');},3450);};
+    potdArm._p=setTimeout(enter,1100);};
   const drawLine=()=>{if(calm||!pc) return; const pl=pc.querySelector('polyline'); if(!pl||!pl.getTotalLength) return; const L=pl.getTotalLength();
     pl.style.transition='none'; pl.style.strokeDasharray=L; pl.style.strokeDashoffset=L; void pl.getBoundingClientRect(); pl.style.transition='stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)'; pl.style.strokeDashoffset='0';};
   if(calm) st.classList.add('calm');
-  if(ag){if(calm) ag.hidden=true; else ag.addEventListener('click',()=>{if(car&&cur!==0) car.scrollTo({left:0,behavior:'smooth'}); else play();});}
+  if(ag){if(calm) ag.hidden=true; else ag.addEventListener('click',()=>{rearm(); if(car&&cur!==0) car.scrollTo({left:0,behavior:'smooth'}); else play();});}
   if(car&&car.children.length>1){
     const dots=[...document.querySelectorAll('#potdDots i')];
     car.addEventListener('scroll',()=>{clearTimeout(car._s); car._s=setTimeout(()=>{const k=Math.round(car.scrollLeft/Math.max(1,car.clientWidth)); if(k===cur) return; cur=k; dots.forEach((d,j)=>d.classList.toggle('on',j===k)); if(k===0) play(); else drawLine();},120);},{passive:true});
     clearInterval(potdArm._i);
     if(!calm){const tick=()=>{if(!car.isConnected){clearInterval(potdArm._i); return;} if(document.hidden) return; car.scrollTo({left:car.clientWidth*((cur+1)%car.children.length),behavior:'smooth'});};
-      potdArm._i=setInterval(tick,20000); car.addEventListener('pointerdown',()=>{clearInterval(potdArm._i); potdArm._i=setInterval(tick,20000);},{passive:true});}
+      rearm=()=>{clearInterval(potdArm._i); potdArm._i=setInterval(tick,20000);};
+      potdArm._i=setInterval(tick,20000); car.addEventListener('pointerdown',rearm,{passive:true});}
   }
   if(calm) return;
   if(!window.IntersectionObserver){play(); return;}
@@ -2668,8 +2687,8 @@ function viewHome(){
     <section class="card"><h2>${coming?'Próximos eventos':'Últimos lanzamientos'}</h2>${coming?'':'<p class="small muted">Todavía no hay fechas nuevas anunciadas. Estos son los últimos:</p>'}<div class="rel">${nx.map(relRow).join('')}</div>
       <a class="btn ghost sm" href="#tool/lanz">Ver todos y qué hacer</a></section>
     <section class="card">${newsHTML()}</section>
-    <p class="note">Herramienta informativa de La Funda. Las señales y precios son orientativos: no es asesoramiento financiero ni fiscal.</p>`;
-  drawMkt(); drawTiers(); drawPotd(); vidsArm();
+    <p class="note">Herramienta informativa de La Funda. Los colores y precios son orientativos: no es asesoramiento financiero ni fiscal.</p>`;
+  drawPotd(); drawMkt(); drawTiers(); vidsArm();   /* el Pokémon del día pide sus datos el primero (Sergio, 4/12) */
   const hoy=()=>loadThermo().then(fillHoy).catch(()=>{const el=$('mktHoy'); if(!el) return; el.innerHTML='<span class="small muted grow">No se han podido cargar los precios de hoy: no hay conexión o el servicio está saturado.</span><button class="btn out sm" type="button" id="hoyRetry">Reintentar</button>'; $('hoyRetry').addEventListener('click',()=>{el.innerHTML='<span class="small muted">Cargando…</span>'; hoy();});});
   hoy();
   refreshAll();
@@ -3185,7 +3204,7 @@ async function viewCard(lang,id){
       <p class="small muted">Las graduadas con un 10 suelen tocar fondo antes: hacia el mes ${FONDO_PSA10}.</p>
       <div id="graded"></div>
       <div class="btns"><button class="btn ghost sm" type="button" id="gradedBtn">Precios por nota</button><a class="btn ghost sm" href="#tool/graduo/${encodeURIComponent(c.id)}">Calcular el coste de graduarla</a></div></section>
-    <section class="card"><h2>Dónde mirarla</h2><div class="links"><a href="${esc(shopUrl(c))}" target="_blank" rel="noopener">Cardmarket</a>${['','PSA 10'].map(l=>`<a href="${esc(ebaySold0(c,l))}" target="_blank" rel="noopener">Vendidas en eBay${l?' · '+l:''}</a>`).join('')}</div>
+    <section class="card"><h2>Dónde mirarla</h2><div class="links"><a href="${esc(shopUrl(c))}" target="_blank" rel="noopener noreferrer">Cardmarket</a>${['','PSA 10'].map(l=>`<a href="${esc(ebaySold0(c,l))}" target="_blank" rel="noopener noreferrer">Vendidas en eBay${l?' · '+l:''}</a>`).join('')}</div>
       <p class="tiny">Comprueba el idioma y el estado: los precios mezclan copias distintas.</p></section>
     <div class="actions">
       <button class="btn ghost" type="button" id="remBtn">${IC.bell} Recuérdamela</button>
@@ -3238,7 +3257,7 @@ function viewBox(idp){
       <p class="tiny">Precios del ${fdate(BX.date)}. Junta varios idiomas en la misma ficha.</p></section>
     <section class="card"><h2>Valor abierta y cerrada</h2><p class="small muted">De media, las cartas que salen de una caja valen menos que la caja cerrada. Calcula la tuya.</p>
       <a class="btn ghost" href="#tool/abro/${o.idProduct}">Calcular el valor de abrirla</a></section>
-    <section class="card"><h2>Dónde mirarla</h2><div class="links"><a href="${esc(shopUrl(o))}" target="_blank" rel="noopener">Cardmarket</a><a href="${esc(ebaySold0(o,''))}" target="_blank" rel="noopener">Vendidas en eBay</a></div>
+    <section class="card"><h2>Dónde mirarla</h2><div class="links"><a href="${esc(shopUrl(o))}" target="_blank" rel="noopener noreferrer">Cardmarket</a><a href="${esc(ebaySold0(o,''))}" target="_blank" rel="noopener noreferrer">Vendidas en eBay</a></div>
       <p class="tiny">Pide fotos del precinto por todos los lados.</p></section>
     <div class="actions"><button class="btn ghost" type="button" id="remBtn">${IC.bell} Recuérdamela</button><a class="btn ghost" href="#tool/gano/box${o.idProduct}">Calculadora de venta</a></div>
     <p class="note">Herramienta informativa: no es asesoramiento financiero.</p>
@@ -3271,7 +3290,9 @@ const PREMIUM_ON=false;
 const PREMKEY='lf-prem-v1', FREE_AVISOS=3, FREE_CARPETAS=1;
 let PREM=lsGet0(PREMKEY,{}); if(!PREM||typeof PREM!=='object') PREM={};
 /* Premium = hay código, no ha vencido y la última comprobación buena fue hace 7 días como mucho. No va en la copia de seguridad. */
-const esPremium=()=>!!(typeof PREM.cod==='string'&&PREM.cod&&PREM.hasta&&PREM.hasta>=today()&&PREM.chk&&Date.now()-PREM.chk<=7*864e5);
+/* F34: solo vale una fecha AAAA-MM-DD que exista de verdad («2027-13-45» o «2027-02-30» no valen) */
+const premFecha=s=>{if(typeof s!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s)) return false; const [y,m,d]=s.split('-').map(Number), x=new Date(Date.UTC(y,m-1,d)); return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===d;};
+const esPremium=()=>!!(typeof PREM.cod==='string'&&PREM.cod&&premFecha(PREM.hasta)&&PREM.hasta>=today()&&PREM.chk&&PREM.chk<=Date.now()&&Date.now()-PREM.chk<=7*864e5);
 /* true = hay que parar: se ha abierto «Hazte Premium». n = cuántos lleva ya el usuario (avisos o carpetas). */
 function premiumBlock(k,n){
   if(!PREMIUM_ON||esPremium()) return false;
@@ -3283,11 +3304,45 @@ function premiumSheet(k){
   sheet(`<div class="cp-shead"><h3>Hazte Premium</h3><button class="btn ghost sm" type="button" data-act="close">Cerrar</button></div>
     <p class="small">${why}</p>
     <p class="small"><b>Qué incluye</b></p>
-    <ul class="small"><li>Avisos de precio y carpetas de Scouting sin límite.</li><li>Historial completo de precios.</li><li>Herramientas de venta.</li></ul>
-    <div class="kv"><span>Mensual</span><span>4,99 € al mes</span><span>Anual</span><span>39 € al año</span><span>Fundadores (los 100 primeros)</span><span>2,99 € al mes</span></div>
-    <p class="tiny">[Legal: casilla de 18 años, aviso de renovación y desistimiento de 14 días (p-legal-premium)]</p>
+    <ul class="small"><li>Avisos de precio y carpetas de Scouting sin límite.</li></ul>
+    <div class="kv"><span>Mensual</span><span>4,99 € al mes, IVA incluido</span><span>Anual</span><span>39 € al año, IVA incluido</span><span>Fundadores (solo los 100 primeros)</span><span>2,99 € al mes, IVA incluido, mientras no canceles</span></div>
+    <p class="tiny">Se renueva sola cada mes (o cada año) hasta que la canceles; puedes cancelar cuando quieras desde «<a href="#tool/cuenta" data-cuenta>Mi cuenta</a>» y sigues teniendo Premium hasta el final del periodo pagado.</p>
+    <p class="tiny">Tienes 14 días para desistir y recuperar tu dinero con el botón «Desistir del contrato aquí».</p>
+    <label class="chk"><input type="checkbox" id="premEdad"><span>Tengo 18 años o más.</span></label>
     <p class="tiny">No es asesoramiento financiero.</p>
-    <div class="btns"><button class="btn pri" type="button" disabled>Pagar (aún no disponible)</button><button class="btn ghost" type="button" disabled>Ya soy Premium (aún no disponible)</button></div>`);
+    <div class="btns"><button class="btn pri" type="button" disabled>Pagar (aún no disponible)</button><button class="btn ghost" type="button" disabled>Ya soy Premium (aún no disponible)</button></div>`,
+    el=>{const a=el.querySelector('[data-cuenta]'); if(a) a.addEventListener('click',e=>{e.preventDefault(); closeSheet(); go('tool/cuenta');});});
+}
+
+/* «Mi cuenta» (F23): estado de Premium, baja y desistimiento. Solo existe con PREMIUM_ON encendido.
+   Sin servidor ni cuentas: «Cancelar suscripción» y «Confirmar desistimiento» abren un correo ya escrito a La Funda.
+   La app no guarda el correo ni manda nada sola. Con /api el botón de desistir saldrá solo los 14 días desde el primer pago. */
+const PREMAIL='lafundacontacto2608@gmail.com';
+function premCorreo(que){
+  const cod=typeof PREM.cod==='string'?PREM.cod.replace(/[^\w.\-]/g,'').slice(0,64):'';
+  const baja=que==='baja';
+  const cuerpo=['Hola:','',baja?'Quiero cancelar mi suscripción Premium de La Funda.':'Desisto de mi contrato Premium de La Funda.','','Código Premium: '+(cod||'(no lo tengo)'),'Fecha: '+fdate(today()),''].join('\r\n');
+  return 'mailto:'+PREMAIL+'?subject='+encodeURIComponent(baja?'Cancelar mi suscripción Premium':'Desisto del contrato Premium')+'&body='+encodeURIComponent(cuerpo);
+}
+const premCorreoNota=`<p class="tiny">Se abre tu correo con el mensaje ya escrito: pulsa Enviar. Si no se abre, escríbenos a <b>${PREMAIL}</b>.</p>`;
+function toolCuenta(){
+  header('Mi cuenta',{back:true,to:'mas'});
+  const p=esPremium(), hasta=premFecha(PREM.hasta)?fdate(PREM.hasta):'';
+  $('view').innerHTML=`<section class="card"><h2>Tu Premium</h2><p class="small">${p?'Tienes Premium'+(hasta?' hasta el <b>'+esc(hasta)+'</b>':'')+'.':'Ahora usas la versión gratis: '+FREE_AVISOS+' avisos de precio y '+FREE_CARPETAS+' carpeta de Scouting.'}</p></section>
+    ${p?`<section class="card"><h2>Cancelar la suscripción</h2>
+      <p class="tiny">[Legal: cómo darte de baja y hasta cuándo sigues teniendo Premium (TRLGDCU art. 62.3)]</p>
+      <a class="btn out" href="${esc(premCorreo('baja'))}">Cancelar suscripción</a>${premCorreoNota}</section>
+    <section class="card"><h2>Desistir del contrato</h2>
+      <p class="tiny">[Legal: plazo de 14 días desde el primer pago y cuánto dinero se devuelve]</p>
+      <button class="btn out" type="button" id="cuDes">Desistir del contrato aquí</button></section>`:''}`;
+  const d=$('cuDes'); if(d) d.addEventListener('click',premDesistir);
+}
+/* segundo paso del desistimiento (Legal 28/11, directiva (UE) 2023/2673) */
+function premDesistir(){
+  sheet(`<h3>Desistir del contrato</h3>
+    <p class="tiny">[Legal: qué pasa al confirmar y el acuse de recibo por correo]</p>
+    <div class="btns"><button class="btn ghost" type="button" data-act="close">Volver</button><a class="btn pri" href="${esc(premCorreo('desistir'))}">Confirmar desistimiento</a></div>
+    ${premCorreoNota}`);
 }
 
 /* ==================== MI LISTA: VIGILANCIA Y RECORDATORIOS ==================== */
@@ -3329,7 +3384,7 @@ function viewList(fresh){
           ${w.kind!=='box'&&j.m!=null&&j.m<j.B+3?`<div class="row" style="margin-top:4px"><div class="fbar${j.m>=j.B?' ok':''}"><i style="width:${Math.min(100,j.m/j.B*100)}%"></i></div><span class="tiny">mes ${Math.floor(j.m)} de ~${j.B}</span></div>`:''}</div></a>
       <div class="row" style="justify-content:space-between"><label class="row small" style="gap:6px;font-weight:700;color:var(--mut)">Mi máximo<input class="inp sm" style="width:110px" type="number" inputmode="decimal" autocomplete="off" enterkeyhint="done" min="0" step="0.01" value="${+w.max||''}" data-max="${i}" aria-label="Precio máximo para ${esc(w.name)}"> €</label>
         <button class="btn ghost sm" type="button" data-unw="${esc(w.id)}" aria-label="Quitar ${esc(w.name)}">Quitar</button></div></div>`).join('')}</div>`
-      :`<div class="card empty">Todavía no vigilas ninguna carta.<span class="small">Busca una, mira su señal y pulsa «Vigilar».</span><a class="btn pri sm" href="#buscar">Buscar una carta</a></div>`}
+      :`<div class="card empty">Todavía no vigilas ninguna carta.<span class="small">Busca una, mira su color y pulsa «Vigilar».</span><a class="btn pri sm" href="#buscar">Buscar una carta</a></div>`}
     <div class="sec-title"><span>Recordatorios</span><small>${due.length?due.length+' para hoy':''}</small></div>
     ${due.concat(next).length?`<div class="list">${due.concat(next).map(r=>`<div class="card" style="padding:10px 12px;${r.date<=today()?'box-shadow:inset 4px 0 0 var(--brand2)':''}"><a class="row" href="${refHref(r)}" style="text-decoration:none;color:inherit">${refPic(r).replace('<img ','<img style="width:48px;height:67px;object-fit:cover;border-radius:5px;flex:none" ')}
       <div class="grow"><b>${esc(r.name)}</b>${r.note?`<div class="small muted">${esc(r.note)}</div>`:''}<div class="row small" style="gap:6px;margin-top:4px;font-weight:800;color:var(--brand2)">${IC.bell} ${r.date<=today()?'Hoy toca mirarla':'Te aviso el '+fdate(r.date)}</div></div></a>
@@ -3406,7 +3461,7 @@ function fromOld(x){const box=x.kind==='box';
     setId:box?'':setOf(String(x.id)),rarity:'',img:x.image||'',v:null,q:Math.max(1,Math.round(+x.qty||1)),added:x.date||today(),
     paid:+x.paid||0,date:x.date||'',grade:x.grade||(box?'sealed':'raw'),manual:+x.manual||0,note:x.note||'',sold:x.sold||null};}
 function importOld(list){
-  const items=(Array.isArray(list)?list:[]).filter(x=>x&&x.id).map(fromOld); if(!items.length) return 0;
+  const items=(Array.isArray(list)?list:[]).filter(x=>x&&x.id).map(fromOld).map(cleanCard).filter(Boolean); if(!items.length) return 0;
   let b=ST.binders.find(x=>x.id==='micoleccion');
   if(!b){b={id:'micoleccion',name:'Mi colección',color:COLORS[0],sort:'added',created:today(),cards:[]}; ST.binders.push(b);}
   items.forEach(it=>{if(!b.cards.some(c=>c.u===it.u)) b.cards.push(it);}); return items.length;
@@ -4458,16 +4513,16 @@ return {home,col,scout,binder,addMany,refresh,addRef,count,homeCard,backup,resto
 
 /* ==================== HERRAMIENTAS ==================== */
 const TOOLS=[['gano','Calculadora de venta',''],['graduo','Coste de graduar una carta',''],['abro','Abrir o guardar: los números',''],
-  ['termo','Termómetro del mercado',''],['lanz','Lanzamientos',''],['falsas','Cómo detectar falsas',''],['ajustes','Ajustes y copia de seguridad','']];
+  ['termo','Termómetro del mercado',''],['lanz','Lanzamientos',''],['falsas','Cómo detectar falsas',''],['ajustes','Ajustes y copia de seguridad','']].concat(PREMIUM_ON?[['cuenta','Mi cuenta','']]:[]);
 function viewMore(){
   header('Herramientas');
   $('view').innerHTML=`<div class="tools"><a class="tool" href="#lista"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><b>Mi lista y recordatorios</b>${alerts().length?`<span class="pro">${alerts().length}</span>`:''}</a>${TOOLS.map(([k,n])=>`<a class="tool" href="#tool/${k}"><span class="ic">${toolIcon(k==='ajustes'?'ajustes':k)}</span><b>${n}</b></a>`).join('')}</div>
-    <section class="card dark"><h2>Radar La Funda</h2><ul class="checks small" style="color:var(--brand-mut)"><li>Avisos de precio sin límite</li><li>Carpetas de Scouting sin límite</li><li>Historial completo de precios</li><li>Herramientas de venta</li></ul>
+    <section class="card dark"><h2>Radar La Funda</h2><ul class="checks small" style="color:var(--brand-mut)"><li>Avisos de precio sin límite</li><li>Carpetas de Scouting sin límite</li></ul>
       <span class="pill-acc" style="align-self:flex-start">Próximamente, con Premium</span></section>
     <p class="note">App no oficial de La Funda. Pokémon y las imágenes de las cartas son propiedad de The Pokémon Company, Nintendo, Game Freak y Creatures; La Funda no está afiliada a ellos. Herramienta informativa: no es asesoramiento financiero ni fiscal. <a href="#privacidad">Aviso legal, condiciones y privacidad</a>.</p>`;
 }
 function viewTool(k,p){
-  const T={tengo:toolTengo,gano:toolGano,graduo:toolGraduo,abro:toolAbro,termo:toolTermo,lanz:toolLanz,falsas:toolFalsas,ajustes:toolAjustes}[k];
+  const M={tengo:toolTengo,gano:toolGano,graduo:toolGraduo,abro:toolAbro,termo:toolTermo,lanz:toolLanz,falsas:toolFalsas,ajustes:toolAjustes,cuenta:PREMIUM_ON?toolCuenta:null}, T=Object.prototype.hasOwnProperty.call(M,k)?M[k]:null;
   if(!T){go('mas'); return;}
   T(p&&p[0]?decodeURIComponent(p[0]):'');
 }
@@ -4571,7 +4626,7 @@ function bkFar(x){const j=x.j, d=bkD30(x);
   return (3-bkTrue(j))+(d<-0.005?Math.min(1,-d/0.10)*0.5:0)+(d>0.3?0.3:0)+(j.m!=null&&j.B&&j.m<j.B-1?Math.min(1,(j.B-1-j.m)/12)*0.5:0);}
 function bkMiss(j){
   const d=j.d30;
-  if(j.v==='compra') return 'Hoy ya tiene la señal verde';
+  if(j.v==='compra') return 'Hoy ya tiene el precio asentado';
   if(j.m!=null&&j.m<12) return 'Primer año: va por el mes '+Math.floor(j.m)+' de ~'+j.B;
   if(j.q2===false) return d!=null&&d<-0.05?'Ha bajado '+sgn(d)+' en un mes':'Ha bajado en los últimos 3 meses';
   if(d!=null&&d>0.3) return 'Ha subido '+sgn(d)+' en un mes';
@@ -4588,7 +4643,7 @@ async function bkNear(left,picks,online){
   const cand=[], keys=new Set(); for(const x of c){const k=bkKey(x.c.name); if(keys.has(k)) continue; keys.add(k); cand.push(bkCopy(x)); if(cand.length>=6) break;}
   if(!online) return cand.slice(0,3);
   const res=await pool_(cand,4,bkLive), out=[];
-  res.forEach(r=>{if(r.err||!r.c0.cm||!r.c0.cm.trend||r.c0.cm.trend>left||(r.j.v!=='espera'&&r.j.v!=='compra')) return; r.x.c.cm=r.c0.cm; r.x.j=r.j; out.push(r.x);});
+  res.forEach(r=>{if(r.err||!r.c0.cm||!r.c0.cm.trend||r.c0.cm.trend>left||r.j.v!=='espera') return;   /* F33: si hoy ya tiene el precio asentado, no es «de las que más se acercan» */ r.x.c.cm=r.c0.cm; r.x.j=r.j; out.push(r.x);});
   return out.sort((x,y)=>bkFar(x)-bkFar(y)).slice(0,3);
 }
 function bkWhy(x){
@@ -4598,9 +4653,9 @@ function bkWhy(x){
 }
 function toolTengo(arg){
   header('Planificador');
-  $('view').innerHTML=`<p class="small muted">Dinos cuánto tienes y cuántas cartas quieres, y te montamos un plan: una cesta de cartas con señal verde para repartir ese dinero, sin repetir Pokémon.</p>
+  $('view').innerHTML=`<p class="small muted">Dinos cuánto quieres gastar y en cuántas cartas, y te montamos un plan: una cesta de cartas con precio asentado para repartir ese dinero, sin repetir Pokémon.</p>
     <form id="tf" novalidate><div class="fields">
-      <label class="f">¿Cuánto dinero tienes? (€)<input class="inp" id="tb" type="number" inputmode="decimal" autocomplete="off" enterkeyhint="next" min="1" max="100000" step="1" placeholder="Tu presupuesto en €"></label>
+      <label class="f">¿Cuánto quieres gastar? (€)<input class="inp" id="tb" type="number" inputmode="decimal" autocomplete="off" enterkeyhint="next" min="1" max="100000" step="1" placeholder="Tu presupuesto en €"></label>
       <div class="sugg"><span>Prueba:</span>${[20,50,100,300,1000].map(v=>`<button type="button" data-b="${v}">${v} €</button>`).join('')}</div>
       <label class="f">¿Cuántas cartas quieres?<input class="inp" id="tn" type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="1" max="${BK_MAX}" step="1" placeholder="Las que encajen"></label>
       <div class="sugg"><span>Prueba:</span><button type="button" data-n="0">Las que encajen</button>${[1,2,3,5,10].map(v=>`<button type="button" data-n="${v}">${v}</button>`).join('')}</div>
@@ -4609,24 +4664,24 @@ function toolTengo(arg){
   const pct=(p,b)=>{const r=Math.round(p/b*100); return r<1?'menos del 1 %':r+' %';};
   const listHTML=(b,all)=>all.length?`<details class="more"><summary>Ver todas las cartas que encajan (${all.length})</summary><div class="list" style="margin-top:10px">${all.slice(0,40).map(x=>`<a class="item" href="#carta/en/${encodeURIComponent(x.c.id)}"><img loading="lazy" src="${esc(imgLow(x.c.image))}" alt="" ${IMGERR}><div class="grow"><div class="nm">${esc(x.c.name)}</div><div class="st">${esc(x.c.setName)} · ≈ ${eurS(x.c.cm.trend)}</div><div class="fz">${esc(x.j.fase)}</div></div><div class="side">${vPill('compra')}</div></a>`).join('')}</div>${all.length>40?`<p class="tiny" style="margin-top:8px">Las 40 más caras de ${all.length}. En Buscar puedes filtrarlas todas.</p>`:''}</details>`:'';
   const nearHTML=(left,N,has)=>N&&N.length?`<section class="card" id="bkNear"><h2>${has?'Para los '+eurS(left)+' que sobran':'Las que más se acercan'}</h2>
-      <p class="small muted">${has?'Hoy no hay más cartas con señal verde donde repartirlos.':'Con ese dinero no hay hoy ninguna carta con señal verde.'} ${N.length===1?'Esta es la que más se acerca':'Estas son las que más se acercan'} a tenerla; ${N.length===1?'no entra':'no entran'} en la cesta.</p>
+      <p class="small muted">${has?'Hoy no hay más cartas con precio asentado donde repartirlos.':'Con ese dinero no hay hoy ninguna carta con precio asentado.'} ${N.length===1?'Esta es la que más se acerca':'Estas son las que más se acercan'} a tenerlo; ${N.length===1?'no entra':'no entran'} en la cesta.</p>
       <div class="list">${N.map(x=>{const n=bkTrue(x.j), m=bkMiss(x.j); return `<a class="item top3 near" href="#carta/es/${encodeURIComponent(x.c.id)}"><span class="rank ghost" aria-hidden="true">~</span><img loading="lazy" src="${esc(imgLow(x.c.image))}" alt="" ${IMGERR}>
         <div class="grow"><div class="nm">${esc(x.c.name)}</div><div class="st">${esc(x.c.setName||'')}${x.c.localId?' · '+esc(x.c.localId):''}</div><div class="pr">${eurS(bkP(x))}</div><div class="tiny">Cumple ${n} de 3 preguntas${m?' · '+esc(m):''}</div></div>
         <div class="side">${vPill(x.j.v)}</div></a>`;}).join('')}</div>
-      <p class="tiny">Cada una lleva su señal de verdad. En su ficha puedes pulsar «Vigilar» para seguirla.</p></section>`:'';
+      <p class="tiny">Cada una lleva su color de verdad. En su ficha puedes pulsar «Vigilar» para seguirla.</p></section>`:'';
   const noteHTML=(t,btn)=>t?`<section class="card" id="plNote" role="note"><p class="small"><b>Ojo:</b> ${t}</p>${btn?`<button class="btn out sm" type="button" id="plAuto">${btn}</button>`:''}</section>`:'';
   const draw=(b,P,all,N,want,note)=>{
     const left=b-P.total, BKC=['var(--brand)','var(--brand2)','var(--line3)'];   /* solo morados: verde, ámbar y rojo se reservan para la señal */
     $('tr').innerHTML=`${noteHTML(note&&note.t,note&&note.btn)}<section class="card" id="plan">
-      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><h2>Tu plan para ${eurS(b)}</h2><span class="pill-acc tierpill" role="img" aria-label="Cartas con señal verde"><i class="sig compra"></i>Señal verde</span></div>
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><h2>Tu plan para ${eurS(b)}</h2><span class="pill-acc tierpill" role="img" aria-label="Cartas con precio asentado"><i class="sig compra"></i>Precio asentado</span></div>
       <p class="small muted">${P.picks.length===1?(want===1?'Una sola carta, como has pedido.':'Con este presupuesto, una sola carta.'):`${want===P.picks.length?'Tus '+want+' cartas':'Un reparto en '+P.picks.length+' cartas'}, de mayor a menor y sin repetir Pokémon.`} ${P.picks.length===1?'Cumple':'Todas cumplen'} las 3 preguntas del canal.</p>
       <div class="bkbar" role="img" aria-label="Reparto del presupuesto: ${P.picks.map(x=>esc(x.c.name)+' '+pct(bkP(x),b)).join(', ')}${left>=1?', sin gastar '+pct(left,b):''}">${P.picks.map((x,i)=>`<i style="flex:${bkP(x)};background:${BKC[i%BKC.length]}"></i>`).join('')}${left>=1?`<i class="rest" style="flex:${left}"></i>`:''}</div>
       <div class="list">${P.picks.map((x,i)=>`<a class="item bk" href="#carta/es/${encodeURIComponent(x.c.id)}"><span class="rank" aria-hidden="true">${i+1}</span><img loading="lazy" src="${esc(imgLow(x.c.image))}" alt="" ${IMGERR}>
-        <div class="grow"><div class="nm">${esc(x.c.name)}</div><div class="st">${esc(x.c.setName||'')}${x.c.localId?' · '+esc(x.c.localId):''}</div><div class="pr">${eurS(bkP(x))} <span class="tiny">· ${pct(bkP(x),b)} de tu dinero</span></div><div class="tiny">${esc(bkWhy(x))}</div></div>
+        <div class="grow"><div class="nm">${esc(x.c.name)}</div><div class="st">${esc(x.c.setName||'')}${x.c.localId?' · '+esc(x.c.localId):''}</div><div class="pr">${eurS(bkP(x))} <span class="tiny">· ${pct(bkP(x),b)} del presupuesto</span></div><div class="tiny">${esc(bkWhy(x))}</div></div>
         <div class="side">${vPill('compra')}</div></a>`).join('')}</div>
       <div class="kv"><span>La cesta suma</span><span><b>${eurS(P.total)}</b></span><span>Te sobran</span><span>${eurS(Math.max(0,left))}</span></div>
       <div class="btns"><button class="btn pri" type="button" id="bkAdd">Seguirla en Scouting</button><button class="btn out" type="button" id="bkAlt">Otra cesta</button></div>
-      <p class="tiny">${P.live?'Precios y señal comprobados hoy.':'Sin conexión: precios guardados del '+fdate(HD.cmDate)+'; abre cada ficha para ver el de hoy.'} Los precios son orientativos y no incluyen el envío. Es una idea para mirar, no un consejo de inversión.</p></section>
+      <p class="tiny">${P.live?'Precios y colores comprobados hoy.':'Sin conexión: precios guardados del '+fdate(HD.cmDate)+'; abre cada ficha para ver el de hoy.'} Los precios son orientativos y no incluyen el envío. Es una idea para mirar, no un consejo de inversión.</p></section>
       ${nearHTML(left,N,true)}
       ${listHTML(b,all)}
       <p class="note">El historial cubre las cartas de 4 $ o más de las colecciones de 2019 a 2026.</p>`;
@@ -4644,18 +4699,18 @@ function toolTengo(arg){
     if(n0&&all.length){const fit=bkFit(b,all), auto=bkCount(b), cheap=Math.min(...all.map(bkP));
       if(n0>fit){want=fit; over={cheap};}
       else if(n0<auto) note={t:`con ${eurS(b)} el plan normal reparte el dinero en ${auto} cartas o más. Si quieres ${n0===1?'solo una':'solo '+n0}, aquí ${n0===1?'la tienes':'las tienes'}.`, btn:`Ver el reparto normal`};}
-    $('tr').innerHTML='<section class="card" role="status"><b>Montando tu plan…</b><p class="small muted">Elegimos las cartas y comprobamos su precio y su señal de hoy.</p><div class="sk" style="height:120px"></div></section>';
+    $('tr').innerHTML='<section class="card" role="status"><b>Montando tu plan…</b><p class="small muted">Elegimos las cartas y comprobamos su precio y su color de hoy.</p><div class="sk" style="height:120px"></div></section>';
     let P=null; if(all.length){try{P=await bkPlan(b,tried,want);}catch(e){P=null;} if(my!==seq||!$('tr')) return;
       if(P&&!P.picks.length&&alt){tried=[]; toast('No hay más combinaciones: volvemos a la primera'); try{P=await bkPlan(b,[],want);}catch(e){P=null;} if(my!==seq||!$('tr')) return;}}
     const M=P&&P.picks.length?P.picks.length:0;
-    if(over&&M) note={t:`con ${eurS(b)} no caben ${n0} cartas con señal verde sin repetir Pokémon: la más barata que encaja hoy ronda los ${eurS(P.live?Math.min(...P.picks.map(bkP)):over.cheap)}. Hoy ${M===1?'cabe 1':'caben '+M}, y este es el plan con ${M===1?'una':M}.`};
+    if(over&&M) note={t:`con ${eurS(b)} no caben ${n0} cartas con precio asentado sin repetir Pokémon: la más barata que encaja hoy ronda los ${eurS(P.live?Math.min(...P.picks.map(bkP)):over.cheap)}. Hoy ${M===1?'cabe 1':'caben '+M}, y este es el plan con ${M===1?'una':M}.`};
     else if(n0&&M&&M<n0) note={t:`has pedido ${n0} cartas y hoy ${M===1?'sale 1 que cumple':'salen '+M+' que cumplen'} todo con ${eurS(b)}.`};
     const has=!!(P&&P.picks.length), left=has?b-P.total:b, online=!P||P.live||!P.picks.length;
     /* si sobra una parte que se nota (15 % o más y al menos 20 €), o no hay cesta, se enseñan las que más se acercan */
     let N=[]; if(!has||(left>=20&&left>=b*0.15)){try{N=await bkNear(left,has?P.picks:[],has?P.live:online);}catch(e){N=[];} if(my!==seq||!$('tr')) return;}
     if(!has){
-      $('tr').innerHTML=(all.length?errBox('No hemos podido montar la cesta.','Hoy ninguna de las cartas que encajaban sigue con la señal verde, o no hay conexión.','bkRetry')
-        :`<div class="empty">Con ${eurS(b)} ninguna carta con señal verde cumple ahora las 3 preguntas.<span class="small">${N.length?'Abajo tienes las que más se acercan.':'Prueba con más presupuesto: las más baratas que seguimos rondan los 4 €.'}</span></div>`)+nearHTML(b,N,false)+listHTML(b,all);
+      $('tr').innerHTML=(all.length?errBox('No hemos podido montar la cesta.','Hoy ninguna de las cartas que encajaban sigue con el precio asentado, o no hay conexión.','bkRetry')
+        :`<div class="empty">Con ${eurS(b)} ninguna carta con precio asentado cumple ahora las 3 preguntas.<span class="small">${N.length?'Abajo tienes las que más se acercan.':'Prueba con más presupuesto: las más baratas que seguimos rondan los 4 €.'}</span></div>`)+nearHTML(b,N,false)+listHTML(b,all);
       if($('bkRetry')) $('bkRetry').addEventListener('click',()=>run(b)); return;}
     draw(b,P,all,N,want,note);
   };
@@ -4822,10 +4877,10 @@ function toolAjustes(){
       <div class="btns"><button class="btn out" type="button" id="bExp">Descargar copia</button><label class="btn out" style="cursor:pointer"><input class="sr" type="file" id="bImp" accept="application/json,.json,text/plain">Cargar copia</label></div>
       <button class="btn ghost" type="button" id="bDel">Borrar todos mis datos</button></section>
     ${PREMIUM_ON?`<section class="card"><h2>Premium</h2><p class="small muted">${esPremium()?'Tienes Premium.':'Ahora usas la versión gratis: '+FREE_AVISOS+' avisos de precio y '+FREE_CARPETAS+' carpeta de Scouting.'}</p>
-      <p class="tiny">[Legal: botón «Desistir del contrato aquí», solo en los 14 días desde el primer pago (p-legal-premium)]</p></section>`:''}
+      <a class="btn out" href="#tool/cuenta">Mi cuenta</a></section>`:''}
     ${regCard()}
     <details class="more"><summary>Avanzado</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
-      <p class="small muted">Clave de precios por nota (opcional). Si tienes una, pégala aquí y verás lo que se paga por cada carta con cada nota. Se guarda solo en este navegador.</p>
+      <p class="small muted">Clave de precios por nota (opcional). Si tienes una, pégala aquí y verás lo que se paga por cada carta con cada nota. Se guarda solo en este navegador: si lo usa más gente, quítala al terminar.</p>
       <div class="searchrow"><input class="inp" id="kIn" type="password" autocomplete="off" spellcheck="false" placeholder="${PPT?'Clave guardada':'Pega aquí tu clave'}" aria-label="Clave de precios por nota"><button class="btn pri" type="button" id="kSave">Guardar</button></div>
       ${PPT?'<button class="btn ghost sm" type="button" id="kDel">Quitar la clave</button>':''}</div></details>
     <p class="note">La Funda · app ${APPV}. App no oficial: Pokémon y las imágenes de las cartas son propiedad de The Pokémon Company, Nintendo, Game Freak y Creatures. Herramienta informativa: no es asesoramiento financiero ni fiscal.</p>`;
