@@ -1,0 +1,5 @@
+# La Funda (app-enlacevideo-20261204): el enlace de cada vídeo, lafunda.app/v/<código>, abre la app sin cambiar
+# la dirección (200 = reescritura), así Web Analytics cuenta sus visitas por la ruta /v/<código>.
+# El código lo lee la app (solo letras y números, de 2 a 12); si no cumple, se ignora y la app abre igual.
+/v/:codigo  /  200
+/v/:codigo/  /  200

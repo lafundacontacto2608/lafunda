@@ -15,6 +15,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>/* lafunda.app/v/<código> (enlace de cada vídeo): la app se sirve en esa ruta, pero sus archivos siguen en la raíz */
+window.LF_RAIZ=/^\/v\/([^\/]+\/?)?$/.test(location.pathname)?'/':'';
+if(window.LF_RAIZ)for(const l of document.querySelectorAll('link[href]')){const h=l.getAttribute('href');if(!/^([a-z][a-z0-9+.-]*:|\/)/i.test(h))l.setAttribute('href','/'+h);}</script>
 <style>/* La Funda · app. Morado y blanco: cabecera morada, fondo claro con cuadrícula, tarjetas blancas redondeadas y amarillo de acento.
    Una columna tipo móvil (máx. 560 px) con barra inferior de 5 secciones y el botón redondo de la cámara en el centro. */
 :root{
@@ -818,6 +821,17 @@ body.cam-on{overflow:hidden}
 .inp.cm-txt{height:auto;min-height:120px;padding:10px 14px;resize:vertical;line-height:1.4;font-size:16px}
 .cm-err{margin:0;color:var(--bad);font-size:13px;font-weight:700}
 .cm-alt{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+/* 2.15.2 · prueba final: «Puntúa las mejoras» (tarjeta de Inicio y hoja) */
+.pf-card{border:1.5px solid var(--brand2)}
+.pf-card .btn{margin-top:4px}
+.pf-q{border:0;margin:0 0 12px;padding:0;min-width:0}
+.pf-q legend{padding:0;margin:0 0 6px;display:flex;flex-direction:column;gap:2px}
+.pf-st{position:relative;display:flex;gap:6px}
+.pf-st input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.pf-st label{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line2);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:800;font-size:16px;cursor:pointer}
+.pf-st input:checked+label{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.pf-st input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
+.btns.pf-one{grid-template-columns:1fr}
 /* 2.14.5 · pantalla «Instala La Funda» (solo se usa instalada) */
 .inst h2.inst-h{font-size:16px;margin:4px 0 0}
 /* 2.14.8 · «Dejar un comentario» fijo abajo, encima de las pestañas */
@@ -921,7 +935,12 @@ nav.tabs a[aria-current="page"]{font-weight:600}
 .avisoprueba,.avisoprecios{background:#fbf5df;color:#55496a;font-size:11.5px;line-height:1.4;border:0}
 .avisoprueba{padding:7px 16px 1px;gap:0}
 .avisoprueba b{display:inline-block;margin-right:5px;padding:1px 8px;border-radius:999px;background:var(--acc);color:var(--brand);font-size:10.5px;font-weight:700;vertical-align:1px}
-.avisoprecios{padding:2px 16px 8px;border-bottom:.5px solid rgba(0,0,0,.07)}
+.avisoprecios{padding:8px 16px;border-bottom:.5px solid rgba(0,0,0,.07)}
+/* Textos del Inicio (app-textosinicio-20261205): sin la franja «Versión de prueba», la fuente de cada noticia,
+   «frente a su media de 30 días» en dos líneas si no cabe y el aviso de no afiliación del Pokémon del día */
+.news-src{margin-top:auto;color:var(--mut)}
+.potd-pr{max-width:50%}
+.potd-afil{margin:0}
 details.calc summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:13px;font-weight:600;color:var(--brand2)}
 details.calc summary::-webkit-details-marker{display:none}
 details.calc summary::before{content:"i";display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid currentColor;font:italic 800 11px/1 Georgia,serif}
@@ -1028,7 +1047,6 @@ details.calc>.tiny{margin:2px 0 0}
 <body>
 <div class="app">
   <header class="top" id="top"></header>
-  <div class="avisoprueba" role="note"><span><b>Versión de prueba</b> no es la versión definitiva y algunos datos pueden ser erróneos.</span></div>
   <p class="avisoprecios" role="note">Precios orientativos. La Funda no da consejos de inversión.</p>
   <main class="view" id="view" tabindex="-1"></main>
 </div>
@@ -1059,7 +1077,7 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 "use strict";
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.15.1 · 5 dic 2026';
+const APPV='2.15.2 · 13 dic 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1366,8 +1384,8 @@ const SPECIES='bulbasaur ivysaur venusaur charmander charmeleon charizard squirt
    1) Encuentra la carta dentro de la foto. 2) Lee el nombre, los PS y el número con Tesseract (se descarga la primera vez).
    3) Pide todas las cartas con ese nombre. 4) Compara la foto con la imagen de cada candidata y las ordena.
    El nombre solo abre la lista de candidatas; la que decide es la comparación de imagen, con el número y los PS como desempate. */
-const TESS={js:'ocr/tesseract.min.js',worker:new URL('ocr/worker.min.js',location.href).href,
-  core:new URL('ocr',location.href).href,lang:new URL('ocr',location.href).href};
+const TESS={js:(window.LF_RAIZ||'')+'ocr/tesseract.min.js',worker:new URL((window.LF_RAIZ||'')+'ocr/worker.min.js',location.href).href,
+  core:new URL((window.LF_RAIZ||'')+'ocr',location.href).href,lang:new URL((window.LF_RAIZ||'')+'ocr',location.href).href};
 const POCKET=/^(A\d|B\d|P-A)/; /* colecciones de Pokémon TCG Pocket: no son cartas físicas */
 let _ocr=null;
 function ocrWorker(){
@@ -1697,28 +1715,28 @@ function judgeCard0(c,rel){
     if(m<3) {fase='Recién salida · mes '+mm+' de ~'+B; faseCls='wait';}
     else if(m<B-1) {fase='Cayendo · mes '+mm+' de ~'+B; faseCls='wait';}
     else if(m<B+6) {fase=q2===false?'Buscando suelo · mes '+mm:'En su zona de fondo · mes '+mm; faseCls=q2===false?'wait':'ok';}
-    else if(ratio!=null) {fase=(ratio>=1?'Recuperada':'Asentada')+' · '+(ratio>=1.5?times(ratio):sgn(ratio-1))+' desde que salió'; faseCls='ok';}
+    else if(ratio!=null) {fase=(ratio>=1?'Recuperada':'Asentada')+' · '+(ratio>=1.5?times(ratio):sgn(ratio-1))+' desde '+(H?p0Month(H):'que salió'); faseCls='ok';}
     else {const y=Math.floor(m/12); fase='Asentada · salió hace '+(y>=1?y+(y===1?' año':' años'):mm+' meses'); faseCls='ok';}
   }
   const r={v:'compra',why:'',short:'',max,t,d30,m,B,six,H,ratio,q1,q2,q3,type,fase,faseCls,rel,partial:ratio==null,src,L0};
   if(!t){r.v='none'; r.short='Sin precio'; r.why='Todavía no hay precio de esta carta.'; return r;}
   if(type==='common'){r.v='pasa'; r.short='Casi sin mercado'; r.why='Es una carta común: hay muchísimas copias y su precio apenas se mueve.'; return r;}
   if(m!=null&&m<12){r.v='espera'; r.short='Primer año · mes '+Math.floor(m)+' de ~'+B;
-    r.why=`Salió hace ${Math.max(1,Math.round(m))} ${Math.round(m)===1?'mes':'meses'}. El primer año casi todas bajan: de media tocan fondo hacia el mes ${B}${six?' (las de personajes top tardan más)':''}.`; return r;}
-  if(q2===false){r.v='espera'; r.short=d30!==null&&d30<-0.05?'Sigue bajando ('+sgn(d30)+' en un mes)':'Sigue bajando';
+    r.why=`Salió hace ${Math.max(1,Math.round(m))} ${Math.round(m)===1?'mes':'meses'}. En su primer año, 7 de cada 10 bajan: de media tocan fondo hacia el mes ${B}${six?' (las de personajes top tardan más)':''}.`; return r;}
+  if(q2===false){r.v='espera'; r.short=d30!==null&&d30<-0.05?'Sigue bajando ('+sgn(d30)+' frente a su media de 30 días)':'Sigue bajando';
     r.why='Todavía está bajando: aún no lleva tres meses quieta.'; return r;}
-  if(d30!==null&&d30>0.3){r.v='espera'; r.short='En pico: '+sgn(d30)+' en un mes';
-    r.why=`Ha subido un ${pc0(d30)} en un mes.`; return r;}
+  if(d30!==null&&d30>0.3){r.v='espera'; r.short='En pico: '+sgn(d30)+' frente a su media de 30 días';
+    r.why=`Hoy está un ${pc0(d30)} por encima de su media de 30 días.`; return r;}
   if(m!=null&&m<B-1){r.v='espera'; r.short='Mes '+Math.floor(m)+' de ~'+B;
     r.why=`Aún no ha llegado a su fondo: de media llega hacia el mes ${B} y va por el ${Math.floor(m)}.`; return r;}
   if(ratio!=null&&ratio>=2){r.v='pasa'; r.short='Ya ha subido '+times(ratio);
-    r.why=`Desde que salió ya vale ${times(ratio)}.`; return r;}
-  if(q1===false){r.v='espera'; r.short='No ha caído desde que salió';
-    r.why=`Vale ${ratio>=1?'más de':'casi'} lo que costaba al salir. Todavía no ha tenido la caída habitual de después de salir.`; return r;}
+    r.why=`Desde ${H?p0Month(H):'que salió'} ya vale ${times(ratio)}.`; return r;}
+  if(q1===false){r.v='espera'; r.short='No ha caído desde '+(H?p0Month(H):'que salió');
+    r.why=`Vale ${ratio>=1?'más de':'casi'} lo que costaba ${H?'en '+p0Month(H):'al salir'}. Todavía no ha tenido la caída habitual de después de salir.`; return r;}
   if(type==='holo'&&!H){r.v='espera'; r.short='Holo normal: hay muchas';
     r.why='Es una holo o rara normal: hay muchas copias y se revalorizan poco. '; return r;}
   r.short='Tendencia ajustada: '+eurS(max);
-  r.why=ratio!=null?`Ya ha caído (${sgn(ratio-1)} desde que salió), lleva tres meses sin bajar y ya ha pasado su mes de fondo.`
+  r.why=ratio!=null?`Ya ha caído (${sgn(ratio-1)} desde ${H?p0Month(H):'que salió'}), lleva tres meses sin bajar y ya ha pasado su mes de fondo.`
     :'Lleva tiempo en el mercado y no está bajando ni en pico. No tenemos su precio de salida, así que falta ese dato: lo puedes ver en el historial.';
   return r;
 }
@@ -2046,8 +2064,8 @@ async function regSend(me){
   const F=REG.campos, b=new URLSearchParams(); for(const k in REG.fijos) b.set(k,REG.fijos[k]);
   b.set(F.correo,me.e); if(F.edad) b.set(F.edad,'1'); if(F.correos&&me.correos) b.set(F.correos,'1'); if(F.anuncios&&me.anuncios) b.set(F.anuncios,'1');
   if(F.fecha) b.set(F.fecha,me.d); if(F.texto) b.set(F.texto,me.v); if(F.trampa) b.set(F.trampa,'');
-  /* origen: código del vídeo de YouTube si se entró con ?v=0112 (sin cookies: se lee de la dirección, no se guarda en el móvil) */
-  if(F.origen){const o=/[?&]v=([a-z0-9]{2,12})(?:&|$)/i.exec(location.search); if(o) b.set(F.origen,o[1].toLowerCase());}
+  /* origen: código del vídeo de YouTube si se entró con ?v=0112 o por lafunda.app/v/0112 (sin cookies: se lee de la dirección, no se guarda en el móvil) */
+  if(F.origen){const o=/[?&]v=([a-z0-9]{2,12})(?:&|$)/i.exec(location.search)||/^\/v\/([a-z0-9]{2,12})\/?$/i.exec(location.pathname); if(o) b.set(F.origen,o[1].toLowerCase());}
   const same=REG.url==='/', check=same||REG.json, ac=new AbortController(), t=setTimeout(()=>ac.abort(),15000);
   try{const r=await fetch(REG.url,{method:'POST',mode:same?'same-origin':REG.json?'cors':'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:b.toString(),signal:ac.signal});
     /* el alojamiento no recoge formularios (404, 405 o 501): es un fallo de configuración, no del visitante */
@@ -2212,6 +2230,7 @@ document.addEventListener('click',e=>{
   else if(act==='sheet-bg'){ if(e.target===a) closeSheet(); }
   else if(act==='close'){closeSheet();}
   else if(act==='comentar'){openComment();}
+  else if(act==='puntuar'){openPuntua();}
 });
 
 /* ---------- 2.14.3 · test con testers: «Dejar un comentario» ----------
@@ -2253,7 +2272,7 @@ function openComment(){
   const form=/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]{20,120}\/formResponse$/.test(CM_FORM.url)&&/^entry\.\d{3,15}$/.test(CM_FORM.campos.comentario);
   const tipos=[['','Sin elegir'],['Fallo','Fallo'],['Sugerencia','Sugerencia'],['Dato erróneo','Dato erróneo']];
   sheet(`<h3>Danos tu opinión</h3>
-    <p class="small muted">Es una versión de prueba: cuéntanos los fallos, las ideas o los datos que veas mal.</p>
+    <p class="small muted">Cuéntanos los fallos, las ideas o los datos que veas mal.</p>
     <label class="f">Tu comentario (obligatorio)<textarea class="inp cm-txt" id="cmTxt" rows="5" maxlength="${CM_MAX}" aria-required="true" aria-describedby="cmPriv" placeholder="Qué ha pasado o qué cambiarías"></textarea></label>
     <p class="cm-err" id="cmErr" role="alert" hidden>Escribe tu comentario antes de enviarlo.</p>
     <label class="f">Tipo (opcional)<select class="inp" id="cmTipo">${tipos.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label>
@@ -2314,7 +2333,7 @@ function notifyAlerts(){
   if(!('Notification' in window)||Notification.permission!=='granted') return;
   const seen=lsGet0(K.seen,{}), d=today(); let n=0;
   alerts().forEach(a=>{const key=(a.k==='zone'?'z:'+a.w.id:'r:'+a.r.uid); if(seen[key]===d) return; seen[key]=d; n++;
-    try{ if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>r.showNotification('La Funda',{body:a.txt,icon:'icon-192.png',tag:key}));
+    try{ if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>r.showNotification('La Funda',{body:a.txt,icon:(window.LF_RAIZ||'')+'icon-192.png',tag:key}));
       else new Notification('La Funda',{body:a.txt,tag:key}); }catch(e){}
   });
   if(n) lsSet0(K.seen,seen);
@@ -2465,7 +2484,7 @@ function drawMkt(){
     <div class="mkt-r" id="mktR" role="group" aria-label="Periodo">${MKR.map(r=>`<button type="button" data-r="${r[0]}" aria-pressed="${r[0]===rk}">${r[0]==='todo'?'Desde '+all[0].m.slice(0,4):r[1]}</button>`).join('')}</div>${rk==='pers'?mktCustomHTML(all,cr):''}
     <p class="small">${y1!==null?`En el último año el mercado ha ${y1>=0?'subido':'bajado'} un <b>${pc0(Math.abs(y1))}</b>`:''}${dmx<-0.02?` y está un <b>${pc0(-dmx)}</b> por debajo de su máximo, de ${fmonth(mx.m)}.`:' y está en máximos.'} En los últimos tres meses, ${sgn(c3)}.</p>
     <div class="mkt-hoy" id="mktHoy"><span class="small muted">Cargando los precios de hoy…</span></div>
-    <details class="calc"><summary>¿Cómo se calcula?</summary><p class="tiny">Índice de precio, mes a mes, de ${M.n.toLocaleString('es-ES')} cartas sin graduar de colecciones de 2019 a 2026, sin contar el primer año de cada una (en el que casi todas bajan). Estudio de La Funda, hasta ${fmonth(last.m)}.</p></details>`;
+    <details class="calc"><summary>¿Cómo se calcula?</summary><p class="tiny">Índice de precio, mes a mes, de ${M.n.toLocaleString('es-ES')} cartas sin graduar de colecciones de 2019 a 2026, sin contar el primer año de datos de cada carta (en las colecciones recientes, su primer año a la venta, en el que 7 de cada 10 bajan). Estudio de La Funda, hasta ${fmonth(last.m)}.</p></details>`;
   const c=$('mktC'); c.innerHTML=mktSVG(sr,Math.max(300,Math.floor(c.clientWidth)||330)); mktAnim(c); mktCount(el.querySelector('.mkt-big b'),ch);
   $('mktR').addEventListener('click',e=>{const b=e.target.closest('[data-r]'); if(!b) return; lsSet0('lf-app-mkt-r',b.dataset.r); drawMkt();});
   if(rk==='pers'){const sv=()=>{let a=$('mktA').value, b=$('mktB').value; if(a>b){const t=a; a=b; b=t;} lsSet0('lf-app-mkt-c',{a,b}); drawMkt();}; $('mktA').addEventListener('change',sv); $('mktB').addEventListener('change',sv);}
@@ -2540,7 +2559,7 @@ function tierRows(R){
   return `${R.rows.length?`<div class="list">${R.rows.map((r,i)=>row(r,i,false)).join('')}</div>`:''}
     ${near.length?`<p class="small tier-sub">${R.part?`<b>De las ${R.part} que hemos mirado hoy, ${R.rows.length?(R.rows.length===1?'una cumple':R.rows.length+' cumplen'):'ninguna cumple'} las dos cosas</b>${R.rows.length?'.':' (precio asentado y subiendo).'}`:R.rows.length?(R.rows.length===1?'<b>Solo una cumple hoy las dos cosas.</b>':`<b>Solo ${R.rows.length} cumplen hoy las dos cosas.</b>`):'<b>Hoy ninguna cumple las dos cosas</b> (precio asentado y subiendo).'} ${near.length===1?'La que más se acerca:':'Las que más se acercan:'}</p><div class="list">${near.map((r,i)=>row(r,i,true)).join('')}</div>`:''}
     ${R.old?`<div class="errbox" role="status"><b>No hemos podido comprobar los precios de hoy.</b><span class="small">Son los precios guardados del ${fdate(HD.cmDate)}; la subida es frente a su media de 30 días.</span><button class="btn out sm" type="button" id="tierRetry">Volver a intentarlo</button></div>`:''}
-    <p class="tiny">Es un dato orientativo, no un consejo de inversión.</p><details class="calc"><summary>¿Cómo se calcula?</summary><p class="tiny">${R.rows.length?'Con número: cumplen las dos cosas, precio asentado (verde) y subiendo. ':''}${near.length?'Con «~»: no las cumplen las dos, pero son las más cercanas; cada una lleva su color y su cambio de verdad. ':''}Subida: la media de su última semana frente a la de su último mes. Se calcula una vez al día.</p></details>`;
+    <p class="tiny">Es un dato orientativo, no un consejo de inversión.</p><details class="calc"><summary>¿Cómo se calcula?</summary><p class="tiny">${R.rows.length?'Con número: cumplen las dos cosas, precio asentado (verde) y subiendo. ':''}${near.length?'Con «~»: no las cumplen las dos, pero son las más cercanas; cada una lleva su color y su cambio de verdad. ':''}Subida: hoy y en los últimos 7 días su precio está por encima de su media de 30 días (se enseña el aumento menor de los dos). Se calcula una vez al día.</p></details>`;
 }
 function drawTiers(){
   const el=$('tiers'); if(!el) return; let k=lsGet0('lf-app-tier','s2'); const t=TIERS.find(x=>x.k===k)||TIERS[1];
@@ -2573,7 +2592,7 @@ function applyContent(C){
   if(!C||typeof C!=='object') return false; const arr=v=>Array.isArray(v)?v:[];
   regApply(C.registro);
   const ev=arr(C.eventos).map(e=>e&&typeof e==='object'?{d:S_.date(e.fecha),n:S_.str(e.nombre,80),r:e.region==='Japón'?'Japón':'Internacional',t:S_.str(e.texto,200)}:null).filter(e=>e&&e.d&&e.n).sort((a,b)=>a.d<b.d?-1:1);
-  const nw=arr(C.noticias).map(n=>n&&typeof n==='object'?{d:S_.date(n.fecha),tag:S_.str(n.etiqueta,24),t:S_.str(n.titulo,140),x:S_.str(n.texto,400),u:typeof n.enlace==='string'&&/^https:\/\/[^\s"'<>]+$/.test(n.enlace)?n.enlace:''}:null).filter(n=>n&&n.d&&n.t).sort((a,b)=>a.d<b.d?1:-1);
+  const nw=arr(C.noticias).map(n=>n&&typeof n==='object'?{d:S_.date(n.fecha),tag:S_.str(n.etiqueta,24),t:S_.str(n.titulo,140),x:S_.str(n.texto,400),u:typeof n.enlace==='string'&&/^https:\/\/[^\s"'<>]+$/.test(n.enlace)&&!/^https:\/\/[^\/]*@/.test(n.enlace)?n.enlace:''}:null).filter(n=>n&&n.d&&n.t&&n.u).sort((a,b)=>a.d<b.d?1:-1);
   const vd=arr(C.videos).map(v=>v&&typeof v==='object'?[typeof v.id==='string'&&/^[\w-]{6,15}$/.test(v.id)?v.id:'',S_.str(v.titulo,140),typeof v.duracion==='string'&&/^[\d:]{0,8}$/.test(v.duracion)?v.duracion:'']:null).filter(v=>v&&v[0]);
   if(ev.length){LAUNCHES.length=0; ev.forEach(x=>LAUNCHES.push(x));}
   if(nw.length){NEWS.length=0; nw.forEach(x=>NEWS.push(x));}
@@ -2582,12 +2601,14 @@ function applyContent(C){
   NEWS_DATE=S_.date(C.actualizado)||NEWS_DATE||today(); return true;
 }
 applyContent(window.LF_CONTENT);
-if(window.LF_PWA&&/^https?:$/.test(location.protocol)) fetch('contenido.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(C=>{
+if(window.LF_PWA&&/^https?:$/.test(location.protocol)) fetch((window.LF_RAIZ||'')+'contenido.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(C=>{
   if(!C||JSON.stringify(C)===JSON.stringify(window.LF_CONTENT)) return; const was=regNeeded(); applyContent(C); if(was!==regNeeded()||regNeeded()){route(); return;} if(needInstall()) return; const h=location.hash; if(h===''||h==='#'||h==='#inicio') viewHome(); else if(h.startsWith('#scouting')&&!document.querySelector('#sheet:not([hidden])')) route();}).catch(()=>{});
 function newsHTML(){
-  const it=n=>`<${n.u?`a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer"`:'div'} class="news"><div class="row" style="gap:8px">${n.tag?`<span class="pill-acc news-tag">${esc(n.tag)}</span>`:''}<span class="tiny">${fdate(n.d)}</span></div><b>${esc(n.t)}</b><span class="small muted">${esc(n.x)}</span></${n.u?'a':'div'}>`;
+  const it=n=>`<${n.u?`a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer"`:'div'} class="news"><div class="row" style="gap:8px">${n.tag?`<span class="pill-acc news-tag">${esc(n.tag)}</span>`:''}<span class="tiny">${fdate(n.d)}</span></div><b>${esc(n.t)}</b><span class="small muted">${esc(n.x)}</span>${n.u?`<span class="tiny news-src">Fuente: ${esc(newsHost(n.u))} ↗</span>`:''}</${n.u?'a':'div'}>`;
   return `<div class="row" style="justify-content:space-between"><h2>Noticias del mundo Pokémon</h2>${NEWS.length>1?`<span class="pill-acc">${NEWS.length} noticias</span>`:''}</div><div class="newsrail" role="list">${NEWS.map(it).join('')}</div>
-    <p class="tiny">Actualizadas el ${fdate(NEWS_DATE)}. Desliza para ver más y toca una para leerla entera.</p>`;
+    <p class="tiny">Titulares y resúmenes de La Funda. Actualizadas el ${fdate(NEWS_DATE)}. Desliza para ver más y toca una para leerla entera en su fuente.</p>`;
+}
+function newsHost(u){try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return 'la web de la noticia';}
 }
 /* ---------- los vídeos de La Funda ---------- */
 function videosHTML(){
@@ -2610,7 +2631,7 @@ function potdPick(){
 const POTDKEY='lf-potd-v1', potdSrc=c=>/\.(webp|png|jpg)$/.test(c.image)?c.image:c.image+'/high.webp';
 const potdTmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('tarda')),ms))]);
 async function drawPotd(){
-  const el=$('potd'); if(!el) return; const x=potdPick(); if(!x){el.remove(); return;}
+  const el=$('potd'); if(!el) return; const x=potdPick(); if(!x){el.outerHTML=`<p class="note potd-afil">${potdAfil()}</p>`; return;}
   const c=x.c; let nm=c.name, atk=null, col='#ffd23f', live=null;
   try{const im=new Image(); im.src=potdSrc(c);}catch(e){}   /* la imagen se pide ya, a la vez que los datos */
   const K=lsGet0(POTDKEY,null);   /* el mismo día y la misma carta: lo guardado, sin esperar a TCGdex (solo un color de la lista) */
@@ -2619,7 +2640,7 @@ async function drawPotd(){
     const lc=cacheGet('en/'+c.id); if(lc&&cmOk(lc.id||c.id)&&lc.cm&&lc.cm.trend) live=lc;
     el.innerHTML=potdHTML(c,nm,atk,col,live); potdArm(); return;
   }
-  el.innerHTML='<h2>Pokémon del día</h2><div class="sk" style="height:240px"></div>';
+  el.innerHTML='<h2>Pokémon del día</h2><div class="sk" style="height:240px"></div>'+`<p class="tiny potd-afil">${potdAfil()}</p>`;
   const [en,es,lv]=await Promise.allSettled([potdTmo(getJSON(`${API}/en/cards/${c.id}`),2500),potdTmo(getJSON(`${API}/es/cards/${c.id}`),2500),potdTmo(getCard('en',c.id),2500)]);
   if(en.status==='fulfilled'&&en.value){const d=en.value, t=(d.types||[])[0], a=(d.attacks||[]).find(a=>a&&typeof a.name==='string'&&a.name);
     if(typeof t==='string'&&Object.prototype.hasOwnProperty.call(POTD_C,t)) col=POTD_C[t]; if(a) atk={n:S_.str(a.name,40),d:S_.str(String(a.damage==null?'':a.damage),8)};}
@@ -2637,12 +2658,17 @@ function potdHTML(c,nm,atk,col,live){
     <div class="potd-car" id="potdCar" aria-label="Pokémon del día: carta y gráfico de su precio"><div class="potd-stage" id="potdStage" style="--tc:${col}" aria-hidden="true"><i class="potd-glow"></i><i class="potd-beam"></i><i class="potd-ring"></i>${[0,45,90,135,180,225,270,315].map(a=>`<i class="potd-sp" style="--a:${a}deg"></i>`).join('')}<i class="potd-flash"></i>
       <img class="potd-card" src="${esc(src)}" alt="" ${IMGERR}>${atk?`<b class="potd-atk">¡${esc(atk.n)}!</b>`:''}<div class="potd-end"><b>${esc(nm)}</b><span>Pokémon del día</span></div></div>${potdChartSlide(c)}</div>${hist(c.id)?'<div class="potd-dots" id="potdDots" aria-hidden="true"><i class="on"></i><i></i></div>':''}
     <div class="potd-info"><div class="grow"><b class="potd-nm">${esc(nm)}</b><div class="small muted">${esc(c.setName||'')}${c.localId?' · '+esc(c.localId):''}</div>${atk?`<div class="small">Su ataque: <b>${esc(atk.n)}</b>${atk.d?' · '+esc(atk.d)+' de daño':''}</div>`:''}</div>
-      <div class="potd-pr">${p?`<b>${eurS(p)}</b><span class="tiny">${live?'hoy en Cardmarket':'último precio guardado'}</span>${ch!==null?`<span class="chg" style="color:${ch>=0?'var(--up)':'var(--down)'}">${sgn(ch)} en 30 días</span>`:''}`:'<span class="tiny">Sin precio hoy</span>'}</div></div>
-    <div class="row" style="gap:8px"><a class="btn out sm" href="#carta/en/${encodeURIComponent(c.id)}">Ver su ficha</a><button class="btn ghost sm" type="button" id="potdAgain">▶ Otra vez</button></div>`;
+      <div class="potd-pr">${p?`<b>${eurS(p)}</b><span class="tiny">${live?'hoy en Cardmarket':'último precio guardado'}</span>${ch!==null?`<span class="chg" style="color:${ch>=0?'var(--up)':'var(--down)'}">${sgn(ch)} frente a su media de 30 días</span>`:''}`:'<span class="tiny">Sin precio hoy</span>'}</div></div>
+    <div class="row" style="gap:8px"><a class="btn out sm" href="#carta/en/${encodeURIComponent(c.id)}">Ver su ficha</a><button class="btn ghost sm" type="button" id="potdAgain">▶ Otra vez</button></div>
+    <p class="tiny potd-afil">${potdAfil()}</p>`;
 }
+/* Legal 4/12 (app-216sobremain): el aviso de no afiliación, visible en Inicio junto al Pokémon del día */
+function potdAfil(){return 'La Funda no está afiliada a The Pokémon Company, Nintendo, Creatures ni GAME FREAK; Pokémon y sus imágenes son de sus dueños.';}
 function potdChartSlide(c){
   const H=hist(c.id); if(!H) return '';
-  return `<div class="potd-chart" id="potdChart" data-id="${esc(c.id)}"><div class="potd-ct"><b>Su precio desde que salió</b><span class="tiny">Hoy está ${sgn(H.now/H.p0-1)} frente a su precio de salida</span></div><div class="potd-svg"></div><p class="tiny">Precio mensual sin graduar. Estudio de La Funda, hasta ${fmonth(HD.now)}.</p></div>`;
+  /* el mes del primer precio del estudio (p0), que no siempre es el de salida (Datos 5/12) */
+  const i0=H.s.findIndex(x=>x!=null), [y0,m0]=H.m0.split('-').map(Number), k0=y0*12+m0-1+Math.max(0,i0), f0=fmonth(`${Math.floor(k0/12)}-${String(k0%12+1).padStart(2,'0')}`);
+  return `<div class="potd-chart" id="potdChart" data-id="${esc(c.id)}"><div class="potd-ct"><b>Su precio desde ${f0}</b><span class="tiny">Hoy está ${sgn(H.now/H.p0-1)} frente a su precio de ${f0}</span></div><div class="potd-svg"></div><p class="tiny">Precio mensual sin graduar. Estudio de La Funda, hasta ${fmonth(HD.now)}.</p></div>`;
 }
 function potdArm(){
   const st=$('potdStage'), ag=$('potdAgain'), car=$('potdCar'), pc=$('potdChart'); if(!st) return;
@@ -2675,10 +2701,49 @@ function vidsArm(){
   const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting)) return; io.disconnect(); s.classList.add('vin');
     setTimeout(()=>s.classList.remove('vprep','vin'),1400+90*Math.min(n,12));},{threshold:0.25}); io.observe(s);
 }
+/* 2.15.2 · prueba final con los testers (orden de Sergio, 13/12/2026): puntuar de 1 a 5 las mejoras de esta versión.
+   Va al mismo formulario de Google que «Danos tu opinión» (cmPost: sin nombre, sin correo y sin cookies). En el móvil solo
+   se guarda que ya se ha puntuado (no los puntos). La tarjeta se quita sola al enviar y después de PF.hasta.
+   Los botones 1-5 van en un grupo con data-rep: el freno de doble toque no corta el clic que el navegador manda a la casilla. */
+const PF={id:'pf-2152',hasta:'2027-01-10',key:'lf-puntua-v1',items:[
+  ['inicio','El nuevo Inicio','Con colores, «¿Cómo se calcula?» y las noticias en carrusel'],
+  ['potd','Pokémon del día','La carta del día con su gráfico de precio'],
+  ['mkt','Gráfico del mercado','Animado y con más fechas'],
+  ['textos','Precios mejor explicados','«Su precio desde…» y «frente a su media de 30 días»'],
+  ['app','La app en general','']]};
+const pfOn=()=>today()<=PF.hasta&&lsGet0(PF.key,null)!==PF.id;
+function pfCard(){return pfOn()?`<section class="card pf-card" id="pfCard"><h2>Prueba final: puntúa las mejoras</h2><p class="small">Dinos qué te parecen las mejoras de esta versión. Es un minuto y no te pedimos ningún dato personal.</p><button class="btn pri" type="button" data-act="puntuar">Puntuar las mejoras</button></section>`:'';}
+function openPuntua(){
+  const it=PF.items;
+  sheet(`<h3>Puntúa las mejoras</h3>
+    <p class="small muted">Del 1 (no me gusta) al 5 (me encanta). Puntúa solo lo que hayas probado.</p>
+    ${it.map(([k,n,d])=>`<fieldset class="pf-q"><legend><b>${n}</b>${d?`<span class="tiny muted">${d}</span>`:''}</legend><div class="pf-st" data-act="pf" data-rep>${[1,2,3,4,5].map(v=>`<input type="radio" name="pf-${k}" id="pf-${k}-${v}" value="${v}"><label for="pf-${k}-${v}">${v}</label>`).join('')}</div></fieldset>`).join('')}
+    <label class="f">¿Qué cambiarías? (opcional)<textarea class="inp cm-txt" id="pfTxt" rows="3" maxlength="${CM_MAX}" aria-describedby="pfPriv" placeholder="Lo que más te ha gustado o lo que cambiarías"></textarea></label>
+    <p class="cm-err" id="pfErr" role="alert" hidden>Puntúa al menos una mejora antes de enviar.</p>
+    <p class="tiny" id="pfPriv">No escribas datos personales. Tus puntos llegan a La Funda sin tu nombre ni tu correo. <a href="#privacidad">Aviso de privacidad</a>.</p>
+    <p class="cm-err" id="pfFail" role="alert" hidden>No se ha podido enviar. Mira tu conexión y vuelve a intentarlo.</p>
+    <div class="btns"><button class="btn ghost" type="button" data-act="close">Cancelar</button><button class="btn pri" type="button" id="pfGo">Enviar</button></div>`,box=>{
+    const go=box.querySelector('#pfGo'), err=box.querySelector('#pfErr'), fail=box.querySelector('#pfFail');
+    box.addEventListener('change',()=>{if(box.querySelector('.pf-st input:checked')) err.hidden=true;});
+    go.addEventListener('click',async()=>{
+      const pts=it.map(([k,n])=>{const x=box.querySelector(`input[name="pf-${k}"]:checked`); return [n,x?+x.value:0];});
+      if(!pts.some(p=>p[1])){err.hidden=false; box.querySelector('.pf-st input').focus(); return;}
+      if(Date.now()-_cmLast<15000){toast('Espera unos segundos antes de enviar otro'); return;}
+      const c=box.querySelector('#pfTxt').value.trim();
+      const t='PUNTUACIÓN · prueba final '+APPV.split(' ')[0]+'\n'+pts.map(([n,v])=>n+': '+(v?v+'/5':'sin probar')).join('\n')+(c?'\n\nComentario:\n'+c:'');
+      fail.hidden=true; go.disabled=true; go.setAttribute('aria-busy','true'); go.textContent='Enviando…';
+      try{await cmPost('Sugerencia',t,{full:'Puntúa las mejoras'}); _cmLast=Date.now(); lsSet(PF.key,PF.id);
+        const cd=$('pfCard'); if(cd) cd.remove();
+        box.innerHTML='<h3>¡Gracias!</h3><p class="small">Hemos recibido tus puntos. Nos ayudan a dejar la app lista para la versión definitiva.</p><div class="btns pf-one"><button class="btn pri" type="button" data-act="close">Cerrar</button></div>';
+        box.querySelector('[data-act="close"]').focus();
+      }catch(e){fail.hidden=false; go.disabled=false; go.removeAttribute('aria-busy'); go.textContent='Volver a intentarlo';}
+    });
+  });
+}
 function viewHome(){
   header('');
   const d0=new Date(Date.now()-10*864e5).toISOString().slice(0,10), coming=LAUNCHES.some(l=>l.d>=today()), nx=coming?LAUNCHES.filter(l=>l.d>=d0).slice(0,4):LAUNCHES.slice(-2);
-  $('view').innerHTML=`
+  $('view').innerHTML=`${pfCard()}
     <section class="card sec-vids">${videosHTML()}</section>
     <section class="card sec-potd" id="potd"></section>
     <h1 class="htitle">Hoy en el mercado</h1>
@@ -2692,6 +2757,7 @@ function viewHome(){
   const hoy=()=>loadThermo().then(fillHoy).catch(()=>{const el=$('mktHoy'); if(!el) return; el.innerHTML='<span class="small muted grow">No se han podido cargar los precios de hoy: no hay conexión o el servicio está saturado.</span><button class="btn out sm" type="button" id="hoyRetry">Reintentar</button>'; $('hoyRetry').addEventListener('click',()=>{el.innerHTML='<span class="small muted">Cargando…</span>'; hoy();});});
   hoy();
   refreshAll();
+  if(location.hash==='#puntuar'){try{history.replaceState(null,'','#inicio');}catch(e){} if(pfOn()) setTimeout(openPuntua,350);}
 }
 function relRow(l){
   const d=new Date(l.d+'T12:00:00'), past=l.d<today();
@@ -2731,7 +2797,7 @@ const TRS=[['up','▲ Sube'],['flat','= Estable'],['down','▼ Baja']];
 const QS=[['','Me da igual'],['2','Al menos 2 ✓'],['3','Las 3 ✓']];
 const BTYPES=[['box','Caja de sobres'],['etb','Caja de entrenador élite'],['coll','Colección o caja'],['tin','Lata'],['blister','Blíster'],['pack','Sobre suelto'],['deck','Baraja o kit']];
 const BPT=[['b0','Hasta 50 €',0,50],['b1','50–150 €',50,150],['b2','150–500 €',150,500],['b3','500–2.000 €',500,2000],['b4','Más de 2.000 €',2000,1e12]];
-const SORTC=[['rel','Recomendado'],['pdesc','Más caras primero'],['pasc','Más baratas primero'],['new','Más nuevas'],['old','Más antiguas'],['up','Las que más suben (30 días)'],['down','Las que más bajan (30 días)'],['drop','Más caída desde que salió'],['name','Nombre (A–Z)']];
+const SORTC=[['rel','Recomendado'],['pdesc','Más caras primero'],['pasc','Más baratas primero'],['new','Más nuevas'],['old','Más antiguas'],['up','Las que más suben (30 días)'],['down','Las que más bajan (30 días)'],['drop','Más caída desde su primer precio'],['name','Nombre (A–Z)']];
 const SORTB=SORTC.filter(x=>x[0]!=='drop');
 const itOf=x=>x.c||x.o, pOf=x=>(itOf(x).cm||{}).trend||0;
 const dOf=x=>{const cm=itOf(x).cm||{}, a=x.c?cm.avg30:cm.avg; return cm.trend&&a?cm.trend/a-1:null;};
@@ -3013,7 +3079,7 @@ function searchBoxes(q){
 }
 function introHTML(){ SEARCH.err=null;
   const card=SEARCH.kind==='card', n=card?(HD?Object.keys(HD.c).length:0):(BX?BX.items.length:0);
-  const Q=card?[['Ilustraciones especiales',{f:{rar:['sir']}}],['De 20 a 100 €',{f:{tier:['s2']}}],['Las que más suben',{s:'up',f:{priced:true}}],['Cumplen las 3 preguntas',{f:{qs:'3'}}],['Clásicas',{f:{era:['old']}}],['Del último año',{f:{age:['a0']}}],['Personajes top',{f:{top:true}}],['Más caída desde que salió',{s:'drop'}]]
+  const Q=card?[['Ilustraciones especiales',{f:{rar:['sir']}}],['De 20 a 100 €',{f:{tier:['s2']}}],['Las que más suben',{s:'up',f:{priced:true}}],['Cumplen las 3 preguntas',{f:{qs:'3'}}],['Clásicas',{f:{era:['old']}}],['Del último año',{f:{age:['a0']}}],['Personajes top',{f:{top:true}}],['Más caída desde su primer precio',{s:'drop'}]]
     :[['Cajas de entrenador élite',{f:{btype:['etb'],bnolot:true}}],['Cajas de sobres',{f:{btype:['box'],bnolot:true},s:'new'}],['Menos de 150 €',{f:{bp:['b0','b1']}}],['Colecciones top',{f:{btop:true}}],['Clásicas',{f:{era:['old']}}],['Las que más suben',{s:'up',f:{priced:true}}]];
   return `${SEARCH.msg?`<p class="small muted" style="margin-bottom:10px">${esc(SEARCH.msg)}</p>`:''}
     <section class="card explore"><h2>${card?'Explora sin saber el nombre':'Explora el producto sellado'}</h2>
@@ -3111,12 +3177,14 @@ function recentSVG(cm,own,W){
   pts.forEach((p,i)=>{g+=`<circle cx="${x(i).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="4.5" fill="var(--surface)" stroke="${col}" stroke-width="3"/><text x="${x(i).toFixed(1)}" y="${H0-9}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" font-size="10.5" fill="var(--mut2)">${p[0]}</text>`;});
   return `<svg viewBox="0 0 ${W} ${H0}" role="img" aria-label="Evolución reciente del precio: de ${eurS(vs[0])} a ${eurS(vs[vs.length-1])}">${g}</svg>`;
 }
+/* mes y año del primer precio del estudio (p0), que no siempre es el de salida (Datos 5/12; F53) */
+function p0Month(H){const i0=Math.max(0,H.s.findIndex(x=>x!=null)), [y0,m0]=H.m0.split('-').map(Number), k=y0*12+m0-1+i0; return fmonth(`${Math.floor(k/12)}-${String(k%12+1).padStart(2,'0')}`);}
 function histSVG(H,W,B,j){
-  /* evolución desde que salió, en porcentaje (salida = 0 %) */
+  /* evolución desde el primer precio del estudio, en porcentaje (p0 = 0 %; en el eje, «inicio») */
   const s=H.s.map(v=>v==null?null:v/H.p0*100), n=s.length, vals=s.filter(v=>v!=null), hi=Math.max(...vals,100)*1.12, H0=230, L=48, R=16, T=26, Bm=30, PW=W-L-R, PH=H0-T-Bm;
-  const x=i=>L+(n>1?PW*i/(n-1):PW/2), y=v=>T+PH*(1-v/hi), lab=v=>Math.abs(v-100)<0.5?'salida':sgn(v/100-1);
+  const x=i=>L+(n>1?PW*i/(n-1):PW/2), y=v=>T+PH*(1-v/hi), lab=v=>Math.abs(v-100)<0.5?'0 %':sgn(v/100-1);
   const step=Math.max(25,niceStep(hi/5)); let g='';
-  for(let v=0;v<=hi;v+=step) g+=`<line x1="${L}" x2="${L+PW}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v===100?'var(--mut2)':'var(--line)'}" ${v===100?'stroke-dasharray="4 4"':''}/><text x="${L-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--mut2)">${v===100?'salida':sgn(v/100-1)}</text>`;
+  for(let v=0;v<=hi;v+=step) g+=`<line x1="${L}" x2="${L+PW}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v===100?'var(--mut2)':'var(--line)'}" ${v===100?'stroke-dasharray="4 4"':''}/><text x="${L-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--mut2)">${v===100?'inicio':sgn(v/100-1)}</text>`;
   if(B<n+6){const a=Math.max(0,B-2), b=Math.min(n-1,B+2); if(a<n) g+=`<rect x="${x(a).toFixed(1)}" y="${T}" width="${Math.max(4,x(Math.max(a,b))-x(a)).toFixed(1)}" height="${PH}" fill="var(--brand2)" opacity=".12"/><text x="${x(a)+3}" y="${T+12}" font-size="10.5" font-weight="800" fill="var(--brand2)">fondo habitual</text>`;}
   const pts=s.map((v,i)=>v==null?null:`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(' ');
   const col=H.now>=H.p0?'var(--up)':'var(--down)';
@@ -3132,7 +3200,7 @@ function histSVG(H,W,B,j){
   }
   const y0=+H.m0.slice(0,4), m0=+H.m0.slice(5)-1;
   for(let i=0;i<n;i++){const mm=(m0+i)%12; if(i>0&&i<5&&mm===0) continue; if(mm===0||i===0) g+=`<text x="${x(i).toFixed(1)}" y="${H0-9}" text-anchor="${i===0?'start':'middle'}" font-size="10.5" fill="var(--mut2)">${i===0?MES[m0]+' ':''}${y0+Math.floor((m0+i)/12)}</text>`;}
-  return `<svg viewBox="0 0 ${W} ${H0}" role="img" aria-label="Evolución del precio desde que salió: llegó a ${lab(H.min/H.p0*100)} y hoy está en ${lab(H.now/H.p0*100)}.">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H0}" role="img" aria-label="Evolución del precio desde ${p0Month(H)}: llegó a ${lab(H.min/H.p0*100)} y hoy está en ${lab(H.now/H.p0*100)}.">${g}</svg>`;
 }
 function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw||1))),n=raw/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;}
 function timeline(j){
@@ -3146,7 +3214,7 @@ function qsHTML(j){
   const li=(ok,t)=>`<li class="${ok===true?'ok':ok===false?'ko':''}"><b>${ok===true?'✓':ok===false?'✗':'?'}</b><span>${t}</span></li>`;
   const H=j.H;
   return `<ul class="qs">
-    ${li(j.q1,j.ratio!=null?`<b>¿Ya ha caído?</b> ${j.q1?`Sí: vale un ${pc0(1-j.ratio)} menos que cuando salió.`:`No: vale ${j.ratio>=1.05?times(j.ratio)+' lo que costaba al salir':'casi lo mismo que al salir'}.`}${j.L0?(j.L0.src==='tuyo'?` <span class="tiny">(salida: ${eurS(j.L0.v)}, puesto por ti)</span>`:` <span class="tiny">(salida: ${eurS(j.L0.v)}, guardado por la app el ${fdate(j.L0.d)})</span>`):''}`:'<b>¿Ya ha caído?</b> No tenemos su precio de salida. Si lo sabes, escríbelo aquí debajo.')}
+    ${li(j.q1,j.ratio!=null?`<b>¿Ya ha caído?</b> ${j.q1?`Sí: vale un ${pc0(1-j.ratio)} menos que ${j.H?'en '+p0Month(j.H):'cuando salió'}.`:`No: vale ${j.ratio>=1.05?times(j.ratio)+' lo que costaba '+(j.H?'en '+p0Month(j.H):'al salir'):'casi lo mismo que '+(j.H?'en '+p0Month(j.H):'al salir')}.`}${j.L0?(j.L0.src==='tuyo'?` <span class="tiny">(salida: ${eurS(j.L0.v)}, puesto por ti)</span>`:` <span class="tiny">(salida: ${eurS(j.L0.v)}, guardado por la app el ${fdate(j.L0.d)})</span>`):''}`:'<b>¿Ya ha caído?</b> No tenemos su precio de salida. Si lo sabes, escríbelo aquí debajo.')}
     ${li(j.q2,`<b>¿Lleva 3 meses sin caer?</b> ${j.q2===false?'No: todavía baja.':j.q2?(H&&H.ago3?`Sí: en los últimos tres meses ha ido ${sgn(H.now/H.ago3-1)}.`:'Sí, al menos el último mes.'):'Sin datos suficientes.'}`)}
     ${li(j.q3,`<b>¿Ha pasado su mes de fondo?</b> ${j.m==null?'No sabemos cuándo salió.':`${j.q3?'Sí':'Todavía no'}: va por el mes ${Math.floor(j.m)} y de media tocan fondo hacia el ${j.B}${j.six?' (las de personajes top tardan más)':''}.`}`)}
   </ul>`;
@@ -3183,7 +3251,7 @@ async function viewCard(lang,id){
         ${rel?`<div class="tiny">Salió el ${fdate(rel)}</div>`:''}
         <div style="height:8px"></div>
         <div class="price">${cm.trend?eurS(cm.trend):'—'}</div>
-        <div class="small">${cm.trend?(c.snap?'precio guardado del '+fdate(cm.updated):'precio de hoy')+' en Cardmarket (todos los idiomas)':'sin precio'}${d30!==null&&!c.snap?` · <span class="chg" style="color:${d30>=0?'var(--up)':'var(--down)'}">${sgn(d30)} en 30 días</span>`:''}</div>
+        <div class="small">${cm.trend?(c.snap?'precio guardado del '+fdate(cm.updated):'precio de hoy')+' en Cardmarket (todos los idiomas)':'sin precio'}${d30!==null&&!c.snap?` · <span class="chg" style="color:${d30>=0?'var(--up)':'var(--down)'}">${sgn(d30)} frente a su media de 30 días</span>`:''}</div>
         ${enHTML(c)}</div></div>
     <section class="verd ${j.v}" id="verd" aria-live="polite">${verdInner(j,c)}</section>
     ${tuneHTML(c.id,'card')}
@@ -3194,8 +3262,8 @@ async function viewCard(lang,id){
       ${!H?`<label class="f" for="l0">¿A cuánto salió? (€, opcional)<input id="l0" class="inp sm" type="number" inputmode="decimal" autocomplete="off" enterkeyhint="done" min="0" step="0.01" value="${LAUNCH[c.id]||''}" placeholder="${j.L0&&j.L0.src==='app'?eurS(j.L0.v)+' guardado por la app':'Precio cuando salió'}"></label>
       <p class="tiny">Si sabes a cuánto salió, ponlo y recalculamos la señal. A partir de ahora la app guarda cada día el precio de las cartas que miras.</p>`:''}</section>
     ${!H&&(HH[c.id]||[]).length>=2?`<section class="card"><h2>Tu historial de precios</h2><div class="chart" id="ownchart"></div><p class="tiny">Un punto por cada día que has mirado esta carta en este móvil.</p></section>`:''}
-    ${H?`<section class="card"><h2>Su precio desde que salió</h2><div class="chart" id="hchart"></div>
-      <div class="kv"><span>Desde que salió</span><span>${sgn(H.now/H.p0-1)}</span><span>Lo más bajo</span><span>${sgn(H.min/H.p0-1)} (${fmonth(addMonths(H.m0+'-15',H.iMin).slice(0,7))})</span><span>Últimos 3 meses</span><span>${H.ago3?sgn(H.now/H.ago3-1):'—'}</span>${cm.trend?`<span>Hoy en Cardmarket (todos los idiomas)</span><span>${eurS(cm.trend)}</span>`:''}${c.tp?`<span>Hoy en inglés (TCGplayer, EE. UU.)</span><span>${eurS(enEur(c))} (${usd0(c.tp)})</span>`:''}</div>
+    ${H?`<section class="card"><h2>Su precio desde ${p0Month(H)}</h2><div class="chart" id="hchart"></div>
+      <div class="kv"><span>Desde ${p0Month(H)}</span><span>${sgn(H.now/H.p0-1)}</span><span>Lo más bajo</span><span>${sgn(H.min/H.p0-1)} (${fmonth(addMonths(H.m0+'-15',H.iMin).slice(0,7))})</span><span>Últimos 3 meses</span><span>${H.ago3?sgn(H.now/H.ago3-1):'—'}</span>${cm.trend?`<span>Hoy en Cardmarket (todos los idiomas)</span><span>${eurS(cm.trend)}</span>`:''}${c.tp?`<span>Hoy en inglés (TCGplayer, EE. UU.)</span><span>${eurS(enEur(c))} (${usd0(c.tp)})</span>`:''}</div>
       <p class="tiny">Evolución mensual de la carta sin graduar, en porcentaje, hasta ${fmonth(HD.now)}. Estudio de La Funda con ${Object.keys(HD.c).length.toLocaleString('es-ES')} cartas de 2019 a 2026. Precios orientativos de Cardmarket: no es un consejo de inversión.</p></section>`
       :cm.trend&&!c.snap?`<section class="card"><h2>Su evolución reciente</h2><div class="chart" id="rchart"></div><div class="kv">${[['Hoy en Cardmarket (tendencia, todos los idiomas)',cm.trend],['Media de ayer',cm.avg1],['Media de 7 días',cm.avg7],['Media de 30 días',cm.avg30]].filter(r=>r[1]).map(r=>`<span>${r[0]}</span><span>${eurS(r[1])}</span>`).join('')}${c.tp?`<span>Hoy en inglés (TCGplayer, EE. UU.)</span><span>${eurS(enEur(c))} (${usd0(c.tp)})</span>`:''}</div>
       <p class="tiny">No está en nuestro estudio: no tenemos su historial mensual. Precios orientativos de Cardmarket: no es un consejo de inversión.</p></section>`:''}
@@ -3233,7 +3301,7 @@ async function showGraded(c){
   catch(e){const k=e&&e.code; el.innerHTML=`<p class="small">${k==='key'?'La clave no es válida: revísala en Ajustes.':k==='limit'?'Has gastado los créditos de hoy del plan gratis. Se renuevan cada noche.':'No se ha podido conectar. Vuelve a probar en un momento.'}</p>`+ebayLinks(c);}
 }
 async function share(text){
-  const url=location.href;
+  const url=window.LF_RAIZ?location.origin+'/'+location.search+location.hash:location.href; /* sin /v/<código>: lo compartido no cuenta como visita del vídeo */
   try{ if(navigator.share){await navigator.share({title:'La Funda',text,url}); return;} }catch(e){ if(e&&e.name==='AbortError') return; }
   try{await navigator.clipboard.writeText(text+' '+url); toast('Copiado para compartir');}catch(e){toast(text);}
 }
@@ -3646,7 +3714,7 @@ function coverHTML(b){
     <div class="fan">${top.map(c=>`<span>${imgHTML(c,'low',true)}</span>`).join('')}</div>
     <div class="val">${eurS(t.val)}</div>
     <div class="meta">${plural(t.n,'carta','cartas')}</div>
-    ${t.chg!==null?`<span class="cp-chg ${dcls(t.chg)}">${arrow(t.chg)} ${sgnE(t.chg)}</span>`:t.m30P!==null?`<span class="cp-chg ${dcls(t.m30P)}">${sgnP(t.m30P)} en 30 días</span>`:''}</a>`;
+    ${t.chg!==null?`<span class="cp-chg ${dcls(t.chg)}">${arrow(t.chg)} ${sgnE(t.chg)}</span>`:t.m30P!==null?`<span class="cp-chg ${dcls(t.m30P)}">${sgnP(t.m30P)} frente a su media de 30 días</span>`:''}</a>`;
 }
 /* ---------- Scouting: tus cartas fichadas y cómo evoluciona su precio desde que las añadiste ---------- */
 const SMKEY='lf-scout-mode', SMODE=()=>lsGet0(SMKEY,'personal')==='oficial'?'oficial':'personal';
@@ -4628,10 +4696,10 @@ function bkMiss(j){
   const d=j.d30;
   if(j.v==='compra') return 'Hoy ya tiene el precio asentado';
   if(j.m!=null&&j.m<12) return 'Primer año: va por el mes '+Math.floor(j.m)+' de ~'+j.B;
-  if(j.q2===false) return d!=null&&d<-0.05?'Ha bajado '+sgn(d)+' en un mes':'Ha bajado en los últimos 3 meses';
-  if(d!=null&&d>0.3) return 'Ha subido '+sgn(d)+' en un mes';
+  if(j.q2===false) return d!=null&&d<-0.05?'Hoy está '+sgn(d)+' frente a su media de 30 días':'Ha bajado en los últimos 3 meses';
+  if(d!=null&&d>0.3) return 'Hoy está '+sgn(d)+' frente a su media de 30 días';
   if(j.m!=null&&j.B&&j.m<j.B-1) return 'Va por el mes '+Math.floor(j.m)+' de ~'+j.B+' hasta su fondo';
-  if(j.q1===false) return 'No ha caído desde que salió';
+  if(j.q1===false) return 'No ha caído desde '+(j.H?p0Month(j.H):'que salió');
   return '';
 }
 async function bkNear(left,picks,online){
@@ -4647,7 +4715,7 @@ async function bkNear(left,picks,online){
   return out.sort((x,y)=>bkFar(x)-bkFar(y)).slice(0,3);
 }
 function bkWhy(x){
-  const out=[], d=bkD30(x); if(x.j.ratio!=null) out.push(sgn(x.j.ratio-1)+' desde que salió'); if(Math.abs(d)>=0.005) out.push(sgn(d)+' en un mes');
+  const out=[], d=bkD30(x); if(x.j.ratio!=null) out.push(sgn(x.j.ratio-1)+' desde '+(x.j.H?p0Month(x.j.H):'que salió')); if(Math.abs(d)>=0.005) out.push(sgn(d)+' frente a su media de 30 días');
   if(bkTop(x)) out.push('personaje top'); if(x.j.type==='sir') out.push('ilustración especial');
   return out.join(' · ');
 }
@@ -4846,7 +4914,7 @@ function toolLanz(){
   header('Lanzamientos',{back:true});
   $('view').innerHTML=`<section class="card"><div class="rel">${LAUNCHES.map(relRow).join('')}</div><p class="tiny">Fechas anunciadas a ${fdate(NEWS_DATE)}. Pueden cambiar.</p></section>
     <section class="card"><h2>Qué hacer cuando sale una colección</h2><ul class="checks small">
-      <li><b>Las cartas:</b> el primer año casi siempre bajan. De media tocan fondo hacia el mes ${FONDO} (las de personajes top, hacia el ${FONDO6}). Apúntala con «Recuérdamela» y vuelve a mirarla entonces.</li>
+      <li><b>Las cartas:</b> en su primer año, 7 de cada 10 bajan. De media tocan fondo hacia el mes ${FONDO} (las de personajes top, hacia el ${FONDO6}). Apúntala con «Recuérdamela» y vuelve a mirarla entonces.</li>
       <li><b>Las cajas:</b> en nuestro estudio, las de colecciones con personajes top subieron de media un 15 % en sus 3 primeros meses, y las de relleno bajaron un 3 %. A los 12 meses las dos subían.</li>
       <li><b>Recién salidas:</b> de media, las cajas bajan en sus primeros meses mientras se siguen imprimiendo.</li></ul></section>`;
 }
@@ -4938,7 +5006,7 @@ try{if(sessionStorage.getItem('lf-wiped')){sessionStorage.removeItem('lf-wiped')
 setTimeout(()=>{refreshAll();},1500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){_refreshing=null; refreshAll();}});
 if(window.LF_PWA&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register((window.LF_RAIZ||'')+'sw.js').catch(()=>{});});
   /* la app instalada abre con la copia guardada; si al comprobarlo hay una versión nueva, se avisa y se puede cargar ya */
   /* si se detecta nada más abrir y todavía no se ha tocado nada, se carga sola (una vez por sesión); si no, se avisa */
   let _touched=false; ['pointerdown','keydown'].forEach(k=>window.addEventListener(k,()=>{_touched=true;},{capture:true,passive:true}));
