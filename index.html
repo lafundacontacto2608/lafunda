@@ -1077,7 +1077,7 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 "use strict";
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.15.2 · 13 dic 2026';
+const APPV='2.15.3 · 13 dic 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1857,13 +1857,14 @@ function header(title,{back=false,right='',to=''}={}){
     +(title?`<i class="hlogo" aria-hidden="true"></i><h1>${title}</h1>`:'<div class="logo grow"><i aria-hidden="true"></i>LA FUNDA</div>')+right;
 }
 let _toastT=null;
-function toast(t,undo,label){
+/* stay (2.15.3): el aviso se queda hasta que se pulsa o lo sustituye otro aviso */
+function toast(t,undo,label,stay){
   const el=$('toast'); el.textContent=''; const sp=document.createElement('span'); sp.textContent=t; el.appendChild(sp);
   if(undo){const b=document.createElement('button'); b.type='button'; b.textContent=label||'Deshacer'; b.addEventListener('click',()=>{el.hidden=true; undo();}); el.appendChild(b);}
   /* el aviso nunca tapa la barra fija de la ficha ni la de «Añadir» de una página: se coloca justo encima */
   let top=Infinity; document.querySelectorAll('.actbar,.cp-sticky,.cm-dock').forEach(b=>{const r=b.getBoundingClientRect(); if(r.height&&r.bottom>innerHeight*0.5&&r.top<innerHeight) top=Math.min(top,r.top);});
   el.style.bottom=top<Infinity?Math.round(innerHeight-top+10)+'px':'';
-  el.hidden=true; void el.offsetWidth; el.hidden=false; clearTimeout(_toastT); _toastT=setTimeout(()=>{el.hidden=true;},undo?6500:2600);
+  el.hidden=true; void el.offsetWidth; el.hidden=false; clearTimeout(_toastT); if(!stay) _toastT=setTimeout(()=>{el.hidden=true;},undo?6500:2600);
 }
 /* H32: un error dice qué ha pasado, por qué y cómo seguir, con un botón para volver a intentarlo */
 function errBox(what,how,id){return `<div class="errbox" role="alert"><b>${what}</b><span class="small">${how}</span>${id?`<button class="btn out sm" type="button" id="${id}">Volver a intentarlo</button>`:''}</div>`;}
@@ -5009,11 +5010,20 @@ if(window.LF_PWA&&'serviceWorker' in navigator&&/^https?:$/.test(location.protoc
   window.addEventListener('load',()=>{navigator.serviceWorker.register((window.LF_RAIZ||'')+'sw.js').catch(()=>{});});
   /* la app instalada abre con la copia guardada; si al comprobarlo hay una versión nueva, se avisa y se puede cargar ya */
   /* si se detecta nada más abrir y todavía no se ha tocado nada, se carga sola (una vez por sesión); si no, se avisa */
-  let _touched=false; ['pointerdown','keydown'].forEach(k=>window.addEventListener(k,()=>{_touched=true;},{capture:true,passive:true}));
+  /* 2.15.3: también al volver a la app desde segundo plano (lfMira), con 12 s de margen y una vez por versión; si no, el aviso se queda */
+  let _touched=false, _desde=performance.now(), _mirado=0;
+  ['pointerdown','keydown'].forEach(k=>window.addEventListener(k,()=>{_touched=true;},{capture:true,passive:true}));
+  function lfMira(){
+    if(Date.now()-_mirado<60000||!navigator.serviceWorker.controller) return; _mirado=Date.now();
+    /* la página pasa por el service worker, que la compara con la de la red y avisa con «lf-nueva» si ha cambiado */
+    fetch((window.LF_RAIZ||'')+'./',{cache:'no-store',credentials:'same-origin'}).catch(()=>{});
+    navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){_touched=false; _desde=performance.now(); lfMira();}});
   navigator.serviceWorker.addEventListener('message',e=>{if(!e.data||e.data.type!=='lf-nueva'||document.body.classList.contains('gated')) return;
-    let did=false; try{did=!!sessionStorage.getItem('lf-upd');}catch(x){}
-    if(!_touched&&!did&&performance.now()<8000){try{sessionStorage.setItem('lf-upd','1');}catch(x){} location.reload(); return;}
-    toast('Hay una versión nueva de La Funda',()=>location.reload(),'Actualizar');});
+    let did=''; try{did=sessionStorage.getItem('lf-upd')||'';}catch(x){}
+    if(!_touched&&did!==APPV&&performance.now()-_desde<12000&&$('sheet').hidden){try{sessionStorage.setItem('lf-upd',APPV);}catch(x){} location.reload(); return;}
+    toast('Hay una versión nueva de La Funda',()=>location.reload(),'Actualizar',true);});
 }
 
 })();
