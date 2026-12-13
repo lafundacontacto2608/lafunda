@@ -821,6 +821,12 @@ body.cam-on{overflow:hidden}
 .inp.cm-txt{height:auto;min-height:120px;padding:10px 14px;resize:vertical;line-height:1.4;font-size:16px}
 .cm-err{margin:0;color:var(--bad);font-size:13px;font-weight:700}
 .cm-alt{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+/* 2.15.4 · «Mi cuenta»: icono arriba a la derecha y su hoja */
+.top .ubtn{margin-left:auto}
+body.gated .top .ubtn{display:none}
+.cu-b{display:flex;flex-direction:column;gap:6px;margin:0 0 16px}
+.cu-b .btn[disabled]{opacity:.6;cursor:default}
+.card.cu-hl{outline:3px solid var(--brand2);outline-offset:2px}
 /* 2.15.2 · prueba final: «Puntúa las mejoras» (tarjeta de Inicio y hoja) */
 .pf-card{border:1.5px solid var(--brand2)}
 .pf-card .btn{margin-top:4px}
@@ -1077,7 +1083,7 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 "use strict";
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.15.3 · 13 dic 2026';
+const APPV='2.15.4 · 13 dic 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1854,7 +1860,9 @@ const IMGERR=`onerror="this.onerror=null;this.src=window.LF_PH"`;
 
 function header(title,{back=false,right='',to=''}={}){
   $('top').innerHTML=(back?`<button class="back" type="button" data-act="back"${to?` data-to="${to}"`:''} aria-label="Volver">${IC.back}</button>`:'')
-    +(title?`<i class="hlogo" aria-hidden="true"></i><h1>${title}</h1>`:'<div class="logo grow"><i aria-hidden="true"></i>LA FUNDA</div>')+right;
+    +(title?`<i class="hlogo" aria-hidden="true"></i><h1>${title}</h1>`:'<div class="logo grow"><i aria-hidden="true"></i>LA FUNDA</div>')+right
+    /* 2.15.4: «Mi cuenta», arriba a la derecha en las pantallas principales (las que no tienen «Volver») */
+    +(back?'':'<button class="back ubtn" type="button" data-act="cuenta" aria-label="Mi cuenta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>');
 }
 let _toastT=null;
 /* stay (2.15.3): el aviso se queda hasta que se pulsa o lo sustituye otro aviso */
@@ -2232,6 +2240,7 @@ document.addEventListener('click',e=>{
   else if(act==='close'){closeSheet();}
   else if(act==='comentar'){openComment();}
   else if(act==='puntuar'){openPuntua();}
+  else if(act==='cuenta'){openCuenta();}
 });
 
 /* ---------- 2.14.3 · test con testers: «Dejar un comentario» ----------
@@ -4933,6 +4942,22 @@ function toolFalsas(){
 }
 
 /* ---------- ajustes ---------- */
+/* 2.15.4: la copia de seguridad en una función, la misma para Ajustes y para «Mi cuenta» (guarda lo mismo que antes) */
+function lfCopia(){const data=JSON.stringify({app:'la-funda',v:2,date:today(),watch:WATCH,rem:REM,settings:SETTINGS,launch:LAUNCH,tune:TUNE,carpetas:CP.backup(),val:CP.valBackup()});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download='la-funda-copia-'+today()+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); toast('Copia descargada');}
+/* 2.15.4 (orden de Sergio, 13/12): «Mi cuenta» desde el icono de arriba a la derecha. Entrar con el correo aún no existe
+   (código al correo con Brevo y datos en Cloudflare: app-registro-20261213); hoy, la copia de seguridad de este móvil. */
+function openCuenta(){
+  sheet(`<h3>Mi cuenta</h3>
+    <section class="cu-b"><b>Entrar con tu correo</b><p class="small muted">Muy pronto podrás entrar con tu correo y guardar tu colección para no perderla aunque cambies de móvil.</p>
+      <button class="btn out" type="button" disabled aria-disabled="true">Muy pronto</button></section>
+    <section class="cu-b"><b>Tus datos están en este móvil</b><p class="small muted">Tu colección, tu scouting, tu lista y tus recordatorios se guardan solo en este móvil. Haz una copia de seguridad para pasarlos a otro móvil o no perderlos.</p>
+      <div class="btns"><button class="btn pri" type="button" id="cuExp">Hacer copia de seguridad</button><button class="btn out" type="button" id="cuImp">Recuperar una copia</button></div></section>`,box=>{
+    box.querySelector('#cuExp').addEventListener('click',lfCopia);
+    box.querySelector('#cuImp').addEventListener('click',()=>{_afterCopia=true; closeSheet(); setTimeout(()=>go('tool/ajustes'),60);});
+  });
+}
+let _afterCopia=false;
 function toolAjustes(){
   header('Ajustes',{back:true});
   const perm='Notification' in window?Notification.permission:'na';
@@ -4962,8 +4987,8 @@ function toolAjustes(){
   const nb=$('nBtn'); if(nb) nb.addEventListener('click',()=>Notification.requestPermission().then(()=>toolAjustes()));
   $('kSave').addEventListener('click',()=>{const k=$('kIn').value.trim(); if(k.length<8){toast('Esa clave parece demasiado corta'); return;} PPT=k; try{localStorage.setItem(PKEY,k)}catch(e){} toast('Clave guardada'); toolAjustes();});
   const kd=$('kDel'); if(kd) kd.addEventListener('click',()=>{PPT=''; try{localStorage.removeItem(PKEY)}catch(e){} toolAjustes();});
-  $('bExp').addEventListener('click',()=>{const data=JSON.stringify({app:'la-funda',v:2,date:today(),watch:WATCH,rem:REM,settings:SETTINGS,launch:LAUNCH,tune:TUNE,carpetas:CP.backup(),val:CP.valBackup()});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download='la-funda-copia-'+today()+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); toast('Copia descargada');});
+  $('bExp').addEventListener('click',lfCopia);
+  if(_afterCopia){_afterCopia=false; const c=$('bExp').closest('.card'); if(c){c.classList.add('cu-hl'); setTimeout(()=>{c.scrollIntoView({block:'center'}); const f=$('bImp'); if(f) f.focus({preventScroll:true});},120);}}
   /* cargar una copia: se valida entera y se pregunta si sustituye a lo que hay o se junta */
   const load=(d,mode)=>{
     if(d.app==='carpetas-la-funda'){const n=CP.restore(d,mode); toast(n?'Carpetas recuperadas':'Esa copia no trae carpetas nuevas'); return;}
