@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-EWt1FxFSLgO7tQ51HjNGQBmLwPZXRLXKh+grMehlZDQ=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Funda</title>
 <meta name="description" content="La Funda: cómo está el mercado de cartas Pokémon, un buscador con filtros y la señal de color de cada carta, tu colección real y tu scouting con la evolución de su precio.">
@@ -1081,9 +1081,11 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 <script>
 (function(){
 "use strict";
+/* B5: sin onerror en línea. Una imagen con data-lferr que no carga pasa, una sola vez, al dibujo de reserva ("ph"), a su <template> ("tpl", __lfph) o a la dirección que diga */
+document.addEventListener('error',e=>{const t=e.target; if(!t||t.tagName!=='IMG'||!t.hasAttribute('data-lferr')) return; const v=t.getAttribute('data-lferr'); t.removeAttribute('data-lferr'); if(v==='tpl'){if(window.__lfph) window.__lfph(t); return;} t.src=v==='ph'?window.LF_PH:v;},true);
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.15.4 · 13 dic 2026';
+const APPV='2.15.5 · 16 dic 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1150,7 +1152,7 @@ function cleanWatch(list){return (Array.isArray(list)?list:[]).map(o=>{const r=c
 function cleanRem(list){return (Array.isArray(list)?list:[]).map(o=>{const r=cleanRef(o); if(!r) return null; delete r.cm; r.uid=S_.key(o.uid)||uid(); r.date=S_.date(o.date); if(!r.date) return null; r.note=S_.str(o.note,120); r.done=!!o.done; return r;}).filter(Boolean).slice(0,500);}
 function cleanSettings(s){
   const r=clone(SET0); if(!s||typeof s!=='object') return r;
-  if(typeof s.plat==='string'&&PLAT[s.plat]) r.plat=s.plat;
+  if(typeof s.plat==='string'&&Object.prototype.hasOwnProperty.call(PLAT,s.plat)) r.plat=s.plat;
   if(s.fees&&typeof s.fees==='object') for(const k in r.fees){const v=+s.fees[k]; if(isFinite(v)) r.fees[k]=Math.max(0,Math.min(30,v));}
   return r;
 }
@@ -1856,7 +1858,7 @@ const IMGPH="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
 const imgLow=src=>src?(/\.(webp|png|jpg)$/.test(src)?src:src+'/low.webp'):IMGPH;
 const imgHi=src=>src?(/\.(webp|png|jpg)$/.test(src)?src:src+'/high.webp'):'';
 window.LF_PH=IMGPH;
-const IMGERR=`onerror="this.onerror=null;this.src=window.LF_PH"`;
+const IMGERR=`data-lferr="ph"`;
 
 function header(title,{back=false,right='',to=''}={}){
   $('top').innerHTML=(back?`<button class="back" type="button" data-act="back"${to?` data-to="${to}"`:''} aria-label="Volver">${IC.back}</button>`:'')
@@ -3705,7 +3707,7 @@ function phHTML(c){
   if(c.kind==='box') return `<div class="cp-ph box">${bxIcon(c.type)}<div class="pnm">${esc(c.name)}</div></div>`;
   return `<div class="cp-ph"><div class="pnum">${esc((c.set?c.set+' · ':'')+'#'+(c.n||''))}</div><div class="pnm">${esc(c.name)}</div><div class="pic">${esc((c.name||'?').slice(0,1))}</div></div>`;
 }
-function imgHTML(c,q,lazy){const u=c.kind==='box'?'':imgUrl(c,q); if(!u) return phHTML(c); return `<img alt="" ${lazy?'loading="lazy" ':''}src="${esc(u)}" onerror="window.__lfph(this)"><template>${phHTML(c)}</template>`;}
+function imgHTML(c,q,lazy){const u=c.kind==='box'?'':imgUrl(c,q); if(!u) return phHTML(c); return `<img alt="" ${lazy?'loading="lazy" ':''}src="${esc(u)}" data-lferr="tpl"><template>${phHTML(c)}</template>`;}
 window.__lfph=el=>{const t=el.nextElementSibling; if(t&&t.tagName==='TEMPLATE') el.outerHTML=t.innerHTML; else el.style.visibility='hidden';};
 
 /* ---------- vistas ---------- */
@@ -4226,7 +4228,7 @@ function pgCellHTML(it,i){
   const c=it.pick>=0?it.cands[it.pick]:null;
   if(!c) return `<button type="button" class="cp-pgc none" data-p="${i}"><img src="${it.thumb}" alt=""><span>No la reconocemos</span><small>Toca para buscarla</small></button>`;
   const pr=PG.mode==='real'?pgPrice(c):null;
-  return `<button type="button" class="cp-pgc${it.sure?'':' unsure'}" data-p="${i}"><img src="${esc(imgUrl({img:c.image},'low'))}" alt="" onerror="this.src='${it.thumb}'"><span>${esc(c.name)}</span><small>${esc(setName(c.id))}${setName(c.id)?' · ':''}${esc(c.localId||'')}</small>${PG.mode==='real'?`<b class="pp">${pr?eurS(pr):'—'}</b>`:''}${it.sure?'':'<em>¿Es esta?</em>'}</button>`;
+  return `<button type="button" class="cp-pgc${it.sure?'':' unsure'}" data-p="${i}"><img src="${esc(imgUrl({img:c.image},'low'))}" alt="" data-lferr="${esc(it.thumb)}"><span>${esc(c.name)}</span><small>${esc(setName(c.id))}${setName(c.id)?' · ':''}${esc(c.localId||'')}</small>${PG.mode==='real'?`<b class="pp">${pr?eurS(pr):'—'}</b>`:''}${it.sure?'':'<em>¿Es esta?</em>'}</button>`;
 }
 function drawPgRes(running){
   const [c,r]=LAYOUTS[PG.lay], n=c*r, res=PG.res||[];
@@ -4943,11 +4945,13 @@ function toolFalsas(){
 
 /* ---------- ajustes ---------- */
 /* 2.15.4: la copia de seguridad en una función, la misma para Ajustes y para «Mi cuenta» (guarda lo mismo que antes) */
-function lfCopia(){const data=JSON.stringify({app:'la-funda',v:2,date:today(),watch:WATCH,rem:REM,settings:SETTINGS,launch:LAUNCH,tune:TUNE,carpetas:CP.backup(),val:CP.valBackup()});
+function lfDatos(){return {app:'la-funda',v:2,date:today(),watch:WATCH,rem:REM,settings:SETTINGS,launch:LAUNCH,tune:TUNE,carpetas:CP.backup(),val:CP.valBackup()};}
+function lfCopia(){const data=JSON.stringify(lfDatos());
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download='la-funda-copia-'+today()+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); toast('Copia descargada');}
 /* 2.15.4 (orden de Sergio, 13/12): «Mi cuenta» desde el icono de arriba a la derecha. Entrar con el correo aún no existe
    (código al correo con Brevo y datos en Cloudflare: app-registro-20261213); hoy, la copia de seguridad de este móvil. */
 function openCuenta(){
+  if(CUENTA_ON){cuHoja(); return;}
   sheet(`<h3>Mi cuenta</h3>
     <section class="cu-b"><b>Entrar con tu correo</b><p class="small muted">Muy pronto podrás entrar con tu correo y guardar tu colección para no perderla aunque cambies de móvil.</p>
       <button class="btn out" type="button" disabled aria-disabled="true">Muy pronto</button></section>
@@ -4958,6 +4962,21 @@ function openCuenta(){
   });
 }
 let _afterCopia=false;
+/* carga una copia ya leída (archivo o cuenta): todo pasa por el limpiador S_ y las clean* */
+function lfCargar(d,mode){
+    const w=cleanWatch(d.watch), r=cleanRem(d.rem);
+    if(mode==='replace'){
+      WATCH=w; REM=r; SETTINGS=cleanSettings(d.settings);
+      for(const k in LAUNCH) delete LAUNCH[k]; Object.assign(LAUNCH,cleanLaunch(d.launch)); TUNE=cleanTune(d.tune);
+    }else{
+      w.forEach(x=>{if(!WATCH.some(y=>y.id===x.id)) WATCH.push(x);}); r.forEach(x=>{if(!REM.some(y=>y.uid===x.uid)) REM.push(x);});
+      const L=cleanLaunch(d.launch); for(const k in L) if(!(k in LAUNCH)) LAUNCH[k]=L[k];
+      const T=cleanTune(d.tune); for(const k in T.c) if(!TUNE.c[k]) TUNE.c[k]=T.c[k];
+    }
+    REM.sort((a,b)=>a.date<b.date?-1:1); lsSet0(LKEY,LAUNCH); lsSet0(TKEY,TUNE); saveWatch(); saveRem(); saveSet();
+    if(d.carpetas) CP.restore(d.carpetas,mode); else if(Array.isArray(d.col)) CP.restoreOld(d.col);
+    if(d.val||mode==='replace') CP.valRestore(d.val,mode);
+}
 function toolAjustes(){
   header('Ajustes',{back:true});
   const perm='Notification' in window?Notification.permission:'na';
@@ -4992,18 +5011,7 @@ function toolAjustes(){
   /* cargar una copia: se valida entera y se pregunta si sustituye a lo que hay o se junta */
   const load=(d,mode)=>{
     if(d.app==='carpetas-la-funda'){const n=CP.restore(d,mode); toast(n?'Carpetas recuperadas':'Esa copia no trae carpetas nuevas'); return;}
-    const w=cleanWatch(d.watch), r=cleanRem(d.rem);
-    if(mode==='replace'){
-      WATCH=w; REM=r; SETTINGS=cleanSettings(d.settings);
-      for(const k in LAUNCH) delete LAUNCH[k]; Object.assign(LAUNCH,cleanLaunch(d.launch)); TUNE=cleanTune(d.tune);
-    }else{
-      w.forEach(x=>{if(!WATCH.some(y=>y.id===x.id)) WATCH.push(x);}); r.forEach(x=>{if(!REM.some(y=>y.uid===x.uid)) REM.push(x);});
-      const L=cleanLaunch(d.launch); for(const k in L) if(!(k in LAUNCH)) LAUNCH[k]=L[k];
-      const T=cleanTune(d.tune); for(const k in T.c) if(!TUNE.c[k]) TUNE.c[k]=T.c[k];
-    }
-    REM.sort((a,b)=>a.date<b.date?-1:1); lsSet0(LKEY,LAUNCH); lsSet0(TKEY,TUNE); saveWatch(); saveRem(); saveSet();
-    if(d.carpetas) CP.restore(d.carpetas,mode); else if(Array.isArray(d.col)) CP.restoreOld(d.col);
-    if(d.val||mode==='replace') CP.valRestore(d.val,mode);
+    lfCargar(d,mode);
     toast(mode==='replace'?'Copia cargada: sustituye a lo que había':'Copia cargada: se ha juntado sin repetir'); updateBadge(); toolAjustes();
   };
   $('bImp').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; f.text().then(t=>{const d=JSON.parse(t);
@@ -5024,6 +5032,171 @@ function toolAjustes(){
       try{const ks=[]; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(/^(lf-|lafunda-)/.test(k)) ks.push(k);} ks.forEach(k=>localStorage.removeItem(k)); sessionStorage.setItem('lf-wiped','1');}catch(e){}
       window.__lfWipe=true; location.hash='#inicio'; location.reload();});
   });
+}
+
+/* ---------- «Mi cuenta» con correo (app-registro-20261213, paso 2b). APAGADO: con CUENTA_ON en false no se llama nunca a /api
+   y la hoja es la de la 2.15.4. Entrar: correo → código de 6 cifras por correo (Brevo) → dentro. La sesión es una cookie
+   HttpOnly que esta página no puede leer: aquí solo se guarda si has entrado, el correo tapado y la versión de lo guardado.
+   Lo que baja de la cuenta pasa por lfCargar (limpiador S_). Nunca se pisa ni se mezcla nada sin preguntar. ---------- */
+const CUENTA_ON=false, CU_KEY='lf-cuenta-v1', CU_TEXTO='c1';
+const CU0={dentro:false,correo:'',version:0,hash:'',guardado:0,conflicto:false};
+let CU=(()=>{const o=lsGet0(CU_KEY,null), r=Object.assign({},CU0); if(o&&typeof o==='object'){r.dentro=o.dentro===true; r.correo=S_.str(o.correo,260); r.version=Math.floor(S_.num(o.version)); r.hash=S_.key(o.hash); r.guardado=Math.floor(S_.num(o.guardado)); r.conflicto=o.conflicto===true;} return r;})();
+let cuOcupado=false, cuEntrando=false, cuPend=null, cuEnviado=0;
+const cuGuarda=()=>lsSet0(CU_KEY,CU);
+const cuFuera=()=>{CU=Object.assign({},CU0); cuGuarda();};
+const cuTapar=c=>{const p=String(c).split('@'); return (p[0]?p[0][0]:'')+'•••@'+(p[1]||'');};
+function cuHash(d){const s=JSON.stringify(Object.assign({},d,{date:''})); let a=0xdeadbeef^s.length, b=0x41c6ce57^s.length;
+  for(let i=0;i<s.length;i++){const c=s.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677);}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909); b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return (b>>>0).toString(36)+'-'+(a>>>0).toString(36);}
+async function cuApi(m,p,body){
+  try{const r=await fetch('/api/'+p,{method:m,credentials:'same-origin',cache:'no-store',headers:body===undefined?{'X-LF':'1'}:{'X-LF':'1','Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+    let j=null; try{j=await r.json();}catch(e){} return {s:r.status,j:j&&typeof j==='object'&&!Array.isArray(j)?j:{}};}
+  catch(e){return {s:0,j:{}};}
+}
+const CU_ERR={espera:'Espera un minuto antes de pedir otro código.',limite:'Demasiados intentos. Prueba otra vez dentro de una hora.',limite_dia:'Hoy no podemos mandar más códigos. Tus datos siguen en este móvil: prueba mañana.',envio:'No hemos podido mandarte el correo. Prueba en un rato.',correo:'Revisa tu correo: no parece válido.',edad:'Marca la casilla «Tengo 14 años o más».',caducado:'El código ha caducado. Pide otro.',intentos:'Demasiados intentos con este código. Pide otro.',sesion:'Tu sesión ha caducado. Vuelve a entrar.',grande:'Tus datos ocupan demasiado para guardarlos en la cuenta. Haz una copia de seguridad en archivo.',apagado:'Entrar con tu correo aún no está disponible.',config:'Entrar con tu correo no está disponible ahora mismo.'};
+function cuErr(r){
+  if(!r||r.s===0) return 'Sin conexión. Prueba cuando vuelvas a tener red.';
+  const e=typeof r.j.error==='string'?r.j.error:'';
+  if(e==='codigo'){const q=Math.floor(+r.j.quedan); return isFinite(q)&&q>=0?'Código incorrecto. Te '+(q===1?'queda 1 intento.':'quedan '+q+' intentos.'):'Pon las 6 cifras del código.';}
+  return Object.prototype.hasOwnProperty.call(CU_ERR,e)?CU_ERR[e]:'Algo ha fallado. Prueba otra vez en un rato.';
+}
+function cuHace(t){if(!t) return 'Aún no hay nada guardado en tu cuenta.'; const m=Math.max(0,Math.round((Date.now()/1000-t)/60));
+  return 'Guardado en tu cuenta '+(m<1?'hace un momento':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'el '+new Date(t*1000).toLocaleDateString('es-ES'))+'.';}
+function cuResumen(d){const bs=d&&d.carpetas&&Array.isArray(d.carpetas.binders)?d.carpetas.binders.filter(b=>b&&typeof b==='object'&&!b.example):[];
+  const n=bs.reduce((a,b)=>a+(Array.isArray(b.cards)?b.cards.length:0),0), nc=bs.filter(b=>b.id!=='micoleccion').length, w=Array.isArray(d&&d.watch)?d.watch.length:0;
+  const pl=(k,x,y)=>k+' '+(k===1?x:y); return pl(n,'carta','cartas')+', '+pl(nc,'carpeta','carpetas')+' y '+w+' en tu lista';}
+const cuVacio=()=>!WATCH.length&&!REM.length&&!CP.hasData();
+async function cuSubir(d,h,base){
+  const r=await cuApi('PUT','datos',{version:base,datos:d});
+  if(r.s===200&&r.j.ok){CU.version=Math.floor(S_.num(r.j.version)); CU.hash=h; CU.guardado=Math.floor(S_.num(r.j.actualizado)); CU.conflicto=false; cuGuarda(); return 'ok';}
+  if(r.s===409) return 'otro'; if(r.s===401) cuFuera(); return r;
+}
+async function cuBajar(){
+  const r=await cuApi('GET','datos'); if(r.s===401){cuFuera(); return null;} if(r.s!==200||!r.j.ok) return null;
+  const d=r.j.datos; return {version:Math.floor(S_.num(r.j.version)),actualizado:Math.floor(S_.num(r.j.actualizado)),datos:d&&typeof d==='object'&&!Array.isArray(d)&&d.app==='la-funda'?d:null};
+}
+function cuAplicar(rem){lfCargar(rem.datos,'replace'); CU.version=rem.version; CU.hash=cuHash(lfDatos()); CU.guardado=rem.actualizado; CU.conflicto=false; cuGuarda(); updateBadge(); route();}
+function cuConflicto(){CU.conflicto=true; cuGuarda(); toast('Tu cuenta tiene cambios de otro móvil',()=>openCuenta(),'Elegir',true);}
+/* guardar: si nadie más ha guardado, se sube; si otro móvil guardó y aquí no ha cambiado nada, se baja; si han cambiado los dos, se pregunta */
+async function cuSync(aMano){
+  if(!CUENTA_ON||!CU.dentro||cuOcupado||cuEntrando) return; cuOcupado=true;
+  try{
+    const d=lfDatos(), h=cuHash(d), c=await cuApi('GET','cuenta');
+    if(c.s===401){cuFuera(); if(aMano) toast(CU_ERR.sesion); return;}
+    if(c.s!==200||!c.j.ok){if(aMano) toast(cuErr(c)); return;}
+    const v=Math.floor(S_.num(c.j.version));
+    if(CU.conflicto) return cuConflicto();
+    if(v===CU.version){
+      if(h===CU.hash){if(aMano) toast('Ya está todo guardado'); return;}
+      const r=await cuSubir(d,h,v); if(r==='otro') cuConflicto(); else if(r!=='ok'&&aMano) toast(cuErr(r)); else if(aMano) toast('Guardado en tu cuenta');
+    }else if(h===CU.hash){
+      const rem=await cuBajar(); if(!rem) return;
+      if(cuHash(lfDatos())!==h) return cuConflicto(); /* has cambiado algo mientras bajaba: no se pisa */
+      if(rem.datos){cuAplicar(rem); toast('Ya tienes aquí lo que guardaste en otro móvil');}
+      else{const r=await cuSubir(d,h,rem.version); if(r==='otro') cuConflicto();}
+    }else cuConflicto();
+  }finally{cuOcupado=false; const e=document.getElementById('cuEst'); if(e) e.textContent=cuHace(CU.guardado);}
+}
+/* primera vez en un móvil: con datos aquí y en la cuenta, se pregunta con cuál te quedas */
+async function cuTrasEntrar(correo){cuEntrando=true; try{await cuTrasEntrar0(correo);}finally{cuEntrando=false;}}
+async function cuTrasEntrar0(correo){
+  CU=Object.assign({},CU0,{dentro:true,correo:S_.str(correo,260)}); cuGuarda();
+  const rem=await cuBajar(); if(!rem){toast('Has entrado'); cuHoja(); return;}
+  const d=lfDatos(), h=cuHash(d);
+  if(!rem.datos){const r=await cuSubir(d,h,rem.version); if(r==='otro') cuConflicto(); else toast(r==='ok'?'Has entrado. Tus datos ya están guardados en tu cuenta':'Has entrado'); cuHoja(); return;}
+  if(cuVacio()){cuAplicar(rem); toast('Has entrado. Ya tienes aquí lo de tu cuenta'); cuHoja(); return;}
+  CU.version=rem.version; CU.guardado=rem.actualizado; cuGuarda();
+  if(cuHash(rem.datos)===h){CU.hash=h; cuGuarda(); toast('Has entrado'); cuHoja(); return;}
+  CU.conflicto=true; cuGuarda(); cuElegir(rem);
+}
+function cuElegir(rem){
+  sheet(`<h3>¿Con cuál te quedas?</h3><p class="small muted">Lo de este móvil y lo de tu cuenta son distintos. Elige uno: no se mezclan.</p>
+    <div class="list"><button class="btn pri" type="button" id="cuMov">Lo de este móvil (${esc(cuResumen(lfDatos()))})</button>
+      <button class="btn out" type="button" id="cuNub">Lo de tu cuenta (${esc(cuResumen(rem.datos))})</button>
+      <button class="btn ghost" type="button" data-act="close">Ahora no</button></div>
+    <p class="tiny">Si eliges lo de tu cuenta, antes descargamos una copia de lo de este móvil, por si acaso. Mientras no elijas, no se guarda nada en tu cuenta.</p>`,box=>{
+    box.querySelector('#cuMov').addEventListener('click',async e=>{e.target.disabled=true; const d=lfDatos(), r=await cuSubir(d,cuHash(d),rem.version);
+      if(r==='ok'){closeSheet(); toast('Guardado en tu cuenta');} else if(r==='otro'){const n=await cuBajar(); if(n&&n.datos) cuElegir(n); else closeSheet();} else{e.target.disabled=false; toast(cuErr(r));}});
+    box.querySelector('#cuNub').addEventListener('click',()=>{lfCopia(); cuAplicar(rem); closeSheet(); toast('Ya tienes lo de tu cuenta. La copia de lo que había en este móvil está en Descargas.');});
+  });
+}
+async function cuResolver(){const rem=await cuBajar(); if(!rem){toast(CU.dentro?'Sin conexión. Prueba cuando vuelvas a tener red.':CU_ERR.sesion); return;}
+  if(rem.datos) cuElegir(rem); else{CU.conflicto=false; CU.version=rem.version; cuGuarda(); await cuSync(true); cuHoja();}}
+const cuCopiaHTML=()=>`<section class="cu-b"><b>Copia de seguridad en archivo</b><p class="small muted">También puedes descargar tus datos en un archivo para guardarlos tú o pasarlos a otro móvil.</p>
+  <div class="btns"><button class="btn out" type="button" id="cuExp">Hacer copia de seguridad</button><button class="btn out" type="button" id="cuImp">Recuperar una copia</button></div></section>`;
+const cuCopiaOn=box=>{box.querySelector('#cuExp').addEventListener('click',lfCopia); box.querySelector('#cuImp').addEventListener('click',()=>{_afterCopia=true; closeSheet(); setTimeout(()=>go('tool/ajustes'),60);});};
+const cuChk=(id,txt,extra)=>`<label class="chk"><input type="checkbox" id="${id}"${extra||''}><span>${txt}</span></label>`;
+const CU_T1='Quiero recibir correos de La Funda con novedades y vídeos', CU_T2='Acepto recibir por correo ofertas de tiendas y marcas';
+function cuHoja(){
+  if(CU.dentro) return cuHojaDentro();
+  if(cuPend&&Date.now()-cuEnviado<10*60000) return cuHojaCodigo();
+  sheet(`<h3>Mi cuenta</h3><section class="cu-b"><b>Entra con tu correo</b><p class="small muted">Te mandamos un código de 6 cifras, sin contraseñas. Tu colección, tus carpetas, tu lista y tus ajustes se guardan en tu cuenta y los recuperas en cualquier móvil.</p>
+    <form id="cuF" novalidate><label class="f" for="cuMail">Tu correo<input class="inp" id="cuMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="254" placeholder="nombre@correo.com" required></label>
+      ${cuChk('cuEdad','Tengo 14 años o más')}${cuChk('cuC1',CU_T1+' (voluntario)')}${cuChk('cuC2',CU_T2+' (voluntario)')}
+      <p class="tiny">Puedes cambiar estas casillas y borrar tu cuenta cuando quieras desde aquí. Más información en la <a href="#privacidad" data-act="close">privacidad</a>.</p>
+      <p class="tiny" id="cuMsg" role="alert" aria-live="polite"></p><button class="btn pri" type="submit">Enviarme el código</button></form></section>${cuCopiaHTML()}`,box=>{
+    cuCopiaOn(box);
+    box.querySelector('#cuF').addEventListener('submit',async e=>{e.preventDefault(); const m=box.querySelector('#cuMsg'), b=e.target.querySelector('[type=submit]');
+      const correo=box.querySelector('#cuMail').value.trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)){m.textContent=CU_ERR.correo; return;}
+      if(!box.querySelector('#cuEdad').checked){m.textContent=CU_ERR.edad; return;}
+      cuPend={correo,correos:box.querySelector('#cuC1').checked,anuncios:box.querySelector('#cuC2').checked};
+      b.disabled=true; m.textContent='Enviando…'; const r=await cuPedir(); b.disabled=false;
+      if(r===true) cuHojaCodigo(); else m.textContent=r;});
+  });
+}
+async function cuPedir(){const p=cuPend; const r=await cuApi('POST','codigo',{correo:p.correo,edad14:true,correos:p.correos,anuncios:p.anuncios,texto:CU_TEXTO});
+  if(r.s===200&&r.j.ok){cuEnviado=Date.now(); return true;} return cuErr(r);}
+function cuHojaCodigo(){
+  sheet(`<h3>Mi cuenta</h3><section class="cu-b"><b>Mira tu correo</b><p class="small muted">Te hemos mandado un código a <b>${esc(cuTapar(cuPend.correo))}</b>. Caduca en 10 minutos. Si no lo ves, mira en la carpeta de spam.</p>
+    <form id="cuG" novalidate><label class="f" for="cuCod">Código de 6 cifras<input class="inp" id="cuCod" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" enterkeyhint="go" required></label>
+      <p class="tiny" id="cuMsg" role="alert" aria-live="polite"></p>
+      <div class="btns"><button class="btn pri" type="submit">Entrar</button><button class="btn out" type="button" id="cuRe" disabled>Reenviar</button></div>
+      <button class="btn ghost" type="button" id="cuOtro">Cambiar de correo</button></form></section>`,box=>{
+    const re=box.querySelector('#cuRe'), m=box.querySelector('#cuMsg'), espera=()=>{const s=60-Math.floor((Date.now()-cuEnviado)/1000); if(!re.isConnected) return; if(s>0){re.disabled=true; re.textContent='Reenviar ('+s+' s)'; setTimeout(espera,1000);} else{re.disabled=false; re.textContent='Reenviar';}};
+    espera();
+    re.addEventListener('click',async()=>{re.disabled=true; m.textContent='Enviando…'; const r=await cuPedir(); m.textContent=r===true?'Te hemos mandado otro código.':r; espera();});
+    box.querySelector('#cuOtro').addEventListener('click',()=>{cuPend=null; cuHoja();});
+    box.querySelector('#cuG').addEventListener('submit',async e=>{e.preventDefault(); const b=e.target.querySelector('[type=submit]'), cod=box.querySelector('#cuCod').value.replace(/\D/g,'');
+      if(cod.length!==6){m.textContent='Pon las 6 cifras del código.'; return;}
+      b.disabled=true; m.textContent='Entrando…'; const r=await cuApi('POST','entrar',{correo:cuPend.correo,codigo:cod}); b.disabled=false;
+      if(r.s===200&&r.j.ok){const c=S_.str(r.j.correo,260)||cuTapar(cuPend.correo); cuPend=null; m.textContent=''; await cuTrasEntrar(c);}
+      else{m.textContent=cuErr(r); if(r.j.error==='caducado'||r.j.error==='intentos') cuEnviado=0;}});
+  });
+}
+function cuHojaDentro(){
+  sheet(`<h3>Mi cuenta</h3><section class="cu-b"><b>Has entrado como ${esc(CU.correo)}</b><p class="small muted" id="cuEst">${esc(cuHace(CU.guardado))}</p>
+      ${CU.conflicto?'<p class="small"><b>Tu cuenta tiene cambios de otro móvil.</b> Elige con cuáles te quedas; mientras, no se guarda nada en tu cuenta.</p><button class="btn pri" type="button" id="cuRes">Elegir</button>':'<button class="btn pri" type="button" id="cuYa">Guardar ahora</button>'}</section>
+    <section class="cu-b"><b>Correos</b>${cuChk('cuC1',CU_T1,' disabled')}${cuChk('cuC2',CU_T2,' disabled')}<p class="tiny" id="cuMsg" role="status" aria-live="polite"></p></section>
+    <section class="cu-b"><div class="list"><button class="btn out" type="button" id="cuSal">Salir de este móvil</button><button class="btn out" type="button" id="cuSalT">Salir de todos los móviles</button><button class="btn ghost" type="button" id="cuBor">Borrar mi cuenta</button></div>
+      <p class="tiny">Al salir, lo que hay en este móvil se queda aquí.</p></section>${cuCopiaHTML()}`,box=>{
+    cuCopiaOn(box);
+    const ya=box.querySelector('#cuYa'); if(ya) ya.addEventListener('click',async()=>{ya.disabled=true; await cuSync(true); ya.disabled=false;});
+    const rs=box.querySelector('#cuRes'); if(rs) rs.addEventListener('click',cuResolver);
+    const c1=box.querySelector('#cuC1'), c2=box.querySelector('#cuC2'), m=box.querySelector('#cuMsg');
+    cuApi('GET','cuenta').then(r=>{if(!c1.isConnected) return; if(r.s===401){cuFuera(); toast(CU_ERR.sesion); cuHoja(); return;}
+      if(r.s===200&&r.j.ok){k1=c1.checked=r.j.correos===true; k2=c2.checked=r.j.anuncios===true; c1.disabled=c2.disabled=false; CU.guardado=Math.floor(S_.num(r.j.guardado))||CU.guardado; cuGuarda(); const e=box.querySelector('#cuEst'); if(e) e.textContent=cuHace(CU.guardado);}
+      else m.textContent=cuErr(r);});
+    let k1=false, k2=false;
+    const cas=async()=>{c1.disabled=c2.disabled=true; const r=await cuApi('POST','casillas',{correos:c1.checked,anuncios:c2.checked,texto:CU_TEXTO}); c1.disabled=c2.disabled=false;
+      if(r.s===200&&r.j.ok){k1=c1.checked; k2=c2.checked; m.textContent='Guardado.';} else{m.textContent=cuErr(r); c1.checked=k1; c2.checked=k2;}};
+    c1.addEventListener('change',cas); c2.addEventListener('change',cas);
+    const salir=todos=>async()=>{const r=await cuApi('POST','salir',{todos}); if(r.s===0||(todos&&r.s!==401&&!(r.s===200&&r.j.ok))){toast(cuErr(r)); return;} cuFuera(); closeSheet(); toast(todos?'Has salido en todos los móviles':'Has salido de tu cuenta en este móvil');};
+    box.querySelector('#cuSal').addEventListener('click',salir(false)); box.querySelector('#cuSalT').addEventListener('click',salir(true));
+    box.querySelector('#cuBor').addEventListener('click',()=>sheet(`<h3>¿Borrar tu cuenta?</h3><p class="small">Se borran al momento tu cuenta, lo guardado en ella y tus sesiones en todos los móviles. Lo que hay en este móvil se queda aquí. <b>No se puede deshacer.</b></p>
+      <label class="f" for="cuBx">Escribe BORRAR para confirmar<input class="inp" id="cuBx" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10"></label><p class="tiny" id="cuBm" role="alert"></p>
+      <div class="list"><button class="btn pri" type="button" id="cuBy" style="background:var(--bad);border-color:var(--bad)">Borrar mi cuenta</button><button class="btn ghost" type="button" data-act="close">Cancelar</button></div>`,b2=>{
+      b2.querySelector('#cuBy').addEventListener('click',async e=>{const t=b2.querySelector('#cuBx').value.trim().toUpperCase(); if(t!=='BORRAR'){b2.querySelector('#cuBm').textContent='Escribe BORRAR para confirmar.'; return;}
+        e.target.disabled=true; const r=await cuApi('POST','borrar',{confirmar:'BORRAR'}); e.target.disabled=false;
+        if(r.s===200&&r.j.ok){cuFuera(); closeSheet(); toast('Cuenta borrada. Lo que hay en este móvil sigue aquí.');} else b2.querySelector('#cuBm').textContent=cuErr(r);});}));
+  });
+}
+/* guardado automático: 10 s después de un cambio (se mira cada 10 s), al abrir la app y al volver la conexión */
+if(CUENTA_ON){
+  setInterval(()=>{if(CU.dentro&&!CU.conflicto&&!cuOcupado&&!cuEntrando&&document.visibilityState==='visible'&&navigator.onLine!==false&&cuHash(lfDatos())!==CU.hash) cuSync(false);},10000);
+  addEventListener('online',()=>cuSync(false));
+  if(CU.dentro) setTimeout(()=>cuSync(false),1500);
 }
 
 /* ==================== ARRANQUE ==================== */

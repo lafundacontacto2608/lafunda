@@ -3,7 +3,7 @@
      Si la hay, se guarda para la próxima vez y se avisa a la app («Hay una versión nueva» → Actualizar).
    - Los ficheros de la app (contenido.json, iconos…): red con 3 s de margen; si tarda más o falla, la copia guardada.
    - Lo que no es de la app (otras páginas del mismo sitio) no pasa por aquí. */
-const C='lafunda-v24b';
+const C='lafunda-v25';
 const SHELL=['./','index.html','contenido.json','manifest.webmanifest','icon-192.png','icon-512.png'];
 /* 2.14.6: Cloudflare Pages contesta a «index.html» con una redirección a «./». Una respuesta redirigida guardada rompe la
    apertura de la app (ERR_FAILED), así que nunca se guarda tal cual: se copia limpia (mismo contenido y cabeceras). */
@@ -32,6 +32,7 @@ const timed=(req,ms)=>new Promise((ok,ko)=>{let done=false; const t=setTimeout((
 const ROOT=new URL(self.registration.scope).pathname, OWN=new Set(SHELL.filter(x=>x!=='./'&&x!=='index.html').map(x=>ROOT+x));
 self.addEventListener('fetch',e=>{
   const req=e.request, u=new URL(req.url); if(req.method!=='GET'||u.origin!==location.origin) return;
+  if(u.pathname.startsWith('/api/')) return; /* cuentas (app-registro): /api/ va siempre a la red y nunca se guarda */
   if(u.pathname===ROOT||u.pathname===ROOT+'index.html'){
     const cached=doc();
     e.respondWith(cached.then(r=>r||fetch(req).then(n=>{if(n.ok){clean(n.clone()).then(cp=>caches.open(C).then(c=>c.put('index.html',cp))).catch(()=>{});} return n;})));

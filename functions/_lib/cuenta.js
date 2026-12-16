@@ -1,0 +1,136 @@
+// La Funda · cuentas: piezas comunes de /api/* (app-registro-20261213).
+// Apagado mientras la variable CUENTA_ON no valga "1" en Cloudflare.
+const ORIGEN = 'https://lafunda.app';
+const MIN = 60, HORA = 3600, DIA = 86400;
+export const SESION_DIAS = 90;
+const enc = new TextEncoder();
+
+export const ahora = () => Math.floor(Date.now() / 1000);
+
+export function resp(status, obj, extra = {}) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra },
+  });
+}
+export const error = (status, codigo, mas = {}) => resp(status, { ok: false, error: codigo, ...mas });
+
+// Todo pasa por aquí: interruptor, origen, cabecera X-LF y JSON.
+export async function entrada(ctx, { cuerpo = true } = {}) {
+  const { request, env } = ctx;
+  if (String(env.CUENTA_ON || '') !== '1') return { fallo: error(404, 'apagado') };
+  if (!env.DB || !env.CUENTA_SAL || String(env.CUENTA_SAL).length < 32) return { fallo: error(503, 'config') };
+  const origen = env.CUENTA_ORIGEN || ORIGEN;
+  // POST y PUT: el navegador manda siempre Origin. GET de la propia web: el navegador no manda Origin; vale si no viene
+  // de otro sitio (Sec-Fetch-Site) y trae X-LF, que desde otra web obliga a una comprobación CORS que aquí no se contesta.
+  const o = request.headers.get('Origin'), sitio = request.headers.get('Sec-Fetch-Site');
+  const okOrigen = o ? o === origen : (!cuerpo && (!sitio || sitio === 'same-origin'));
+  if (!okOrigen || request.headers.get('X-LF') !== '1') return { fallo: error(403, 'origen') };
+  let datos = {};
+  if (cuerpo) {
+    if (!/^application\/json\b/i.test(request.headers.get('Content-Type') || '')) return { fallo: error(415, 'json') };
+    const largo = +(request.headers.get('Content-Length') || 0);
+    if (largo > 300 * 1024) return { fallo: error(413, 'grande') };
+    const texto = await request.text();
+    if (texto.length > 300 * 1024) return { fallo: error(413, 'grande') };
+    try { datos = JSON.parse(texto); } catch { return { fallo: error(400, 'json') }; }
+    if (!datos || typeof datos !== 'object' || Array.isArray(datos)) return { fallo: error(400, 'json') };
+  }
+  return { datos };
+}
+
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+export async function sha256(t) { return hex(await crypto.subtle.digest('SHA-256', enc.encode(t))); }
+export async function hmac(clave, t) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(clave), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', k, enc.encode(t)));
+}
+export function igual(a, b) { // comparación en tiempo constante
+  a = String(a); b = String(b);
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return d === 0;
+}
+export function azar(n) { const b = new Uint8Array(n); crypto.getRandomValues(b); return b; }
+export function token() { return btoa(String.fromCharCode(...azar(32))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+export function codigo6() {
+  const b = new Uint32Array(1);
+  do { crypto.getRandomValues(b); } while (b[0] >= 4294000000); // sin sesgo
+  return String(b[0] % 1000000).padStart(6, '0');
+}
+
+export function correoValido(c) {
+  c = String(c || '').trim().toLowerCase();
+  if (c.length < 6 || c.length > 254) return '';
+  return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(c) ? c : '';
+}
+export function tapar(c) { const [u, d] = String(c).split('@'); return (u ? u[0] : '') + '•••@' + (d || ''); }
+
+// Límites contra abusos. Solo se guarda la huella de la clave; filas de más de 24 h se borran.
+export async function limite(env, clave, segundos, max) {
+  const v = Math.floor(ahora() / segundos) * segundos; // inicio de la ventana, en segundos
+  const h = await hmac(env.CUENTA_SAL, 'lim:' + clave + ':' + segundos);
+  const r = await env.DB.prepare('INSERT INTO limites (clave, ventana, cuenta) VALUES (?1, ?2, 1) ON CONFLICT(clave, ventana) DO UPDATE SET cuenta = cuenta + 1 RETURNING cuenta')
+    .bind(h, v).first();
+  return (r ? r.cuenta : 1) <= max;
+}
+export async function limpiar(env) {
+  const t = ahora();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM codigos WHERE caduca < ?1').bind(t - DIA),
+    env.DB.prepare('DELETE FROM sesiones WHERE caduca < ?1').bind(t),
+    env.DB.prepare('DELETE FROM limites WHERE ventana < ?1').bind(t - DIA),
+  ]);
+}
+export async function ipHuella(env, request) {
+  const dia = new Date().toISOString().slice(0, 10);
+  return hmac(env.CUENTA_SAL, 'ip:' + dia + ':' + (request.headers.get('CF-Connecting-IP') || 'local'));
+}
+export const VENTANAS = { MIN, HORA, DIA };
+
+export function navegador(ua) {
+  ua = String(ua || '');
+  const so = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Otro';
+  const nav = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Otro';
+  return so + ' · ' + nav;
+}
+
+const COOKIE = '__Host-lfs';
+export function cookieSesion(t) { return `${COOKIE}=${t}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${SESION_DIAS * DIA}`; }
+export const cookieFuera = `${COOKIE}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`;
+function leerCookie(request) {
+  const m = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)__Host-lfs=([A-Za-z0-9_-]{43})(?:;|$)/);
+  return m ? m[1] : '';
+}
+export async function crearSesion(env, request, usuario) {
+  const t = token(), n = ahora();
+  await env.DB.prepare('INSERT INTO sesiones (huella, usuario, creada, caduca, ultimo_uso, navegador) VALUES (?1, ?2, ?3, ?4, ?3, ?5)')
+    .bind(await sha256(t), usuario, n, n + SESION_DIAS * DIA, navegador(request.headers.get('User-Agent'))).run();
+  return t;
+}
+// Devuelve { usuario, huella } o null.
+export async function sesion(env, request) {
+  const t = leerCookie(request);
+  if (!t) return null;
+  const h = await sha256(t), n = ahora();
+  const s = await env.DB.prepare('SELECT usuario, caduca FROM sesiones WHERE huella = ?1').bind(h).first();
+  if (!s || s.caduca < n) return null;
+  await env.DB.prepare('UPDATE sesiones SET ultimo_uso = ?2 WHERE huella = ?1').bind(h, n).run();
+  return { usuario: s.usuario, huella: h };
+}
+
+export async function mandarCodigo(env, correo, cod) {
+  if (!env.BREVO_CLAVE) return false;
+  const r = await fetch(env.BREVO_URL || 'https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': env.BREVO_CLAVE, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      sender: { name: 'La Funda', email: env.REMITENTE || 'lafundacontacto2608@gmail.com' },
+      replyTo: { email: 'lafundacontacto2608@gmail.com' },
+      to: [{ email: correo }],
+      subject: `Tu código de La Funda: ${cod}`,
+      textContent: `Tu código de La Funda: ${cod}. Caduca en 10 minutos. Si no lo has pedido tú, ignora este correo.`,
+    }),
+  }).catch(() => null);
+  return !!(r && r.ok);
+}
