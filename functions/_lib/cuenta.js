@@ -129,7 +129,25 @@ export async function mandarCodigo(env, correo, cod) {
       replyTo: { email: 'lafundacontacto2608@gmail.com' },
       to: [{ email: correo }],
       subject: `Tu código de La Funda: ${cod}`,
-      textContent: `Tu código de La Funda: ${cod}. Caduca en 10 minutos. Si no lo has pedido tú, ignora este correo.`,
+      textContent: `Tu código de La Funda: ${cod}. Caduca en 10 minutos. Si no lo has pedido tú, ignora este correo.\n\nLa Funda · lafunda.app · Dudas: lafundacontacto2608@gmail.com`,
+    }),
+  }).catch(() => null);
+  return !!(r && r.ok);
+}
+
+// Aviso por no usar la cuenta (24 meses sin entrar; se borra 30 días después). Texto de Legal (16/12). Aún no lo llama nadie:
+// falta programar el aviso y el borrado (lista «Antes de encender» del doc de Legal). fecha = «dd/mm/aaaa».
+export async function mandarAviso(env, correo, fecha) {
+  if (!env.BREVO_CLAVE || !/^\d{2}\/\d{2}\/\d{4}$/.test(fecha)) return false;
+  const r = await fetch(env.BREVO_URL || 'https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': env.BREVO_CLAVE, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      sender: { name: 'La Funda', email: env.REMITENTE || 'lafundacontacto2608@gmail.com' },
+      replyTo: { email: 'lafundacontacto2608@gmail.com' },
+      to: [{ email: correo }],
+      subject: `Tu cuenta de La Funda se borrará el ${fecha}`,
+      textContent: `Hace casi 2 años que no entras en tu cuenta de La Funda. Si quieres conservarla, entra en lafunda.app antes del ${fecha}. Si no, la borraremos con todo lo guardado en ella. La Funda · lafundacontacto2608@gmail.com`,
     }),
   }).catch(() => null);
   return !!(r && r.ok);

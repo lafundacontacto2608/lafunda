@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-EWt1FxFSLgO7tQ51HjNGQBmLwPZXRLXKh+grMehlZDQ=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-ut2Qvvwfp59k/fbba/IoGKwnJnSDH1uJPDtvN3wExc8=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Funda</title>
 <meta name="description" content="La Funda: cómo está el mercado de cartas Pokémon, un buscador con filtros y la señal de color de cada carta, tu colección real y tu scouting con la evolución de su precio.">
@@ -1085,7 +1085,7 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 document.addEventListener('error',e=>{const t=e.target; if(!t||t.tagName!=='IMG'||!t.hasAttribute('data-lferr')) return; const v=t.getAttribute('data-lferr'); t.removeAttribute('data-lferr'); if(v==='tpl'){if(window.__lfph) window.__lfph(t); return;} t.src=v==='ph'?window.LF_PH:v;},true);
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.15.5 · 16 dic 2026';
+const APPV='2.15.6 · 17 dic 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -5038,7 +5038,7 @@ function toolAjustes(){
    y la hoja es la de la 2.15.4. Entrar: correo → código de 6 cifras por correo (Brevo) → dentro. La sesión es una cookie
    HttpOnly que esta página no puede leer: aquí solo se guarda si has entrado, el correo tapado y la versión de lo guardado.
    Lo que baja de la cuenta pasa por lfCargar (limpiador S_). Nunca se pisa ni se mezcla nada sin preguntar. ---------- */
-const CUENTA_ON=false, CU_KEY='lf-cuenta-v1', CU_TEXTO='c1';
+const CUENTA_ON=false, CU_KEY='lf-cuenta-v1', CU_TEXTO='c2';
 const CU0={dentro:false,correo:'',version:0,hash:'',guardado:0,conflicto:false};
 let CU=(()=>{const o=lsGet0(CU_KEY,null), r=Object.assign({},CU0); if(o&&typeof o==='object'){r.dentro=o.dentro===true; r.correo=S_.str(o.correo,260); r.version=Math.floor(S_.num(o.version)); r.hash=S_.key(o.hash); r.guardado=Math.floor(S_.num(o.guardado)); r.conflicto=o.conflicto===true;} return r;})();
 let cuOcupado=false, cuEntrando=false, cuPend=null, cuEnviado=0;
@@ -5127,14 +5127,14 @@ const cuCopiaHTML=()=>`<section class="cu-b"><b>Copia de seguridad en archivo</b
   <div class="btns"><button class="btn out" type="button" id="cuExp">Hacer copia de seguridad</button><button class="btn out" type="button" id="cuImp">Recuperar una copia</button></div></section>`;
 const cuCopiaOn=box=>{box.querySelector('#cuExp').addEventListener('click',lfCopia); box.querySelector('#cuImp').addEventListener('click',()=>{_afterCopia=true; closeSheet(); setTimeout(()=>go('tool/ajustes'),60);});};
 const cuChk=(id,txt,extra)=>`<label class="chk"><input type="checkbox" id="${id}"${extra||''}><span>${txt}</span></label>`;
-const CU_T1='Quiero recibir correos de La Funda con novedades y vídeos', CU_T2='Acepto recibir por correo ofertas de tiendas y marcas';
+const CU_T1='Quiero recibir correos de La Funda con novedades y vídeos', CU_T2='Quiero recibir de La Funda, por correo, ofertas de tiendas y marcas de cartas coleccionables y accesorios', CU_T2B=' No damos tu correo a nadie.';
 function cuHoja(){
   if(CU.dentro) return cuHojaDentro();
   if(cuPend&&Date.now()-cuEnviado<10*60000) return cuHojaCodigo();
   sheet(`<h3>Mi cuenta</h3><section class="cu-b"><b>Entra con tu correo</b><p class="small muted">Te mandamos un código de 6 cifras, sin contraseñas. Tu colección, tus carpetas, tu lista y tus ajustes se guardan en tu cuenta y los recuperas en cualquier móvil.</p>
     <form id="cuF" novalidate><label class="f" for="cuMail">Tu correo<input class="inp" id="cuMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="254" placeholder="nombre@correo.com" required></label>
-      ${cuChk('cuEdad','Tengo 14 años o más')}${cuChk('cuC1',CU_T1+' (voluntario)')}${cuChk('cuC2',CU_T2+' (voluntario)')}
-      <p class="tiny">Puedes cambiar estas casillas y borrar tu cuenta cuando quieras desde aquí. Más información en la <a href="#privacidad" data-act="close">privacidad</a>.</p>
+      ${cuChk('cuEdad','Tengo 14 años o más')}${cuChk('cuC1',CU_T1+' (voluntario)')}${cuChk('cuC2',CU_T2+' (voluntario).'+CU_T2B)}
+      <p class="tiny">Responsable: Sergio Ramos Torres (La Funda). Usamos tu correo para tu cuenta y la copia de tu colección y, solo si marcas las casillas, para mandarte esos correos. Guardan los datos, por encargo nuestro, Cloudflare (la web y la base de datos) y Brevo (envía el código). Puedes ver, corregir y borrar tus datos, y más: lee la <a href="/privacidad.html#cuenta" target="_blank" rel="noopener">privacidad</a>.</p>
       <p class="tiny" id="cuMsg" role="alert" aria-live="polite"></p><button class="btn pri" type="submit">Enviarme el código</button></form></section>${cuCopiaHTML()}`,box=>{
     cuCopiaOn(box);
     box.querySelector('#cuF').addEventListener('submit',async e=>{e.preventDefault(); const m=box.querySelector('#cuMsg'), b=e.target.querySelector('[type=submit]');
@@ -5168,7 +5168,7 @@ function cuHojaCodigo(){
 function cuHojaDentro(){
   sheet(`<h3>Mi cuenta</h3><section class="cu-b"><b>Has entrado como ${esc(CU.correo)}</b><p class="small muted" id="cuEst">${esc(cuHace(CU.guardado))}</p>
       ${CU.conflicto?'<p class="small"><b>Tu cuenta tiene cambios de otro móvil.</b> Elige con cuáles te quedas; mientras, no se guarda nada en tu cuenta.</p><button class="btn pri" type="button" id="cuRes">Elegir</button>':'<button class="btn pri" type="button" id="cuYa">Guardar ahora</button>'}</section>
-    <section class="cu-b"><b>Correos</b>${cuChk('cuC1',CU_T1,' disabled')}${cuChk('cuC2',CU_T2,' disabled')}<p class="tiny" id="cuMsg" role="status" aria-live="polite"></p></section>
+    <section class="cu-b"><b>Correos</b>${cuChk('cuC1',CU_T1,' disabled')}${cuChk('cuC2',CU_T2+'.'+CU_T2B,' disabled')}<p class="tiny">Puedes cambiar estas casillas y borrar tu cuenta cuando quieras desde aquí. Más información en la <a href="/privacidad.html#cuenta" target="_blank" rel="noopener">privacidad</a>.</p><p class="tiny" id="cuMsg" role="status" aria-live="polite"></p></section>
     <section class="cu-b"><div class="list"><button class="btn out" type="button" id="cuSal">Salir de este móvil</button><button class="btn out" type="button" id="cuSalT">Salir de todos los móviles</button><button class="btn ghost" type="button" id="cuBor">Borrar mi cuenta</button></div>
       <p class="tiny">Al salir, lo que hay en este móvil se queda aquí.</p></section>${cuCopiaHTML()}`,box=>{
     cuCopiaOn(box);
@@ -5184,7 +5184,7 @@ function cuHojaDentro(){
     c1.addEventListener('change',cas); c2.addEventListener('change',cas);
     const salir=todos=>async()=>{const r=await cuApi('POST','salir',{todos}); if(r.s===0||(todos&&r.s!==401&&!(r.s===200&&r.j.ok))){toast(cuErr(r)); return;} cuFuera(); closeSheet(); toast(todos?'Has salido en todos los móviles':'Has salido de tu cuenta en este móvil');};
     box.querySelector('#cuSal').addEventListener('click',salir(false)); box.querySelector('#cuSalT').addEventListener('click',salir(true));
-    box.querySelector('#cuBor').addEventListener('click',()=>sheet(`<h3>¿Borrar tu cuenta?</h3><p class="small">Se borran al momento tu cuenta, lo guardado en ella y tus sesiones en todos los móviles. Lo que hay en este móvil se queda aquí. <b>No se puede deshacer.</b></p>
+    box.querySelector('#cuBor').addEventListener('click',()=>sheet(`<h3>¿Borrar tu cuenta?</h3><p class="small">Se borran al momento tu cuenta, lo guardado en ella y tus sesiones en todos los móviles. Las copias automáticas del servidor desaparecen solas en 30 días como mucho. Lo que hay en este móvil se queda aquí (para borrarlo: Ajustes → «Borrar todos mis datos»). <b>No se puede deshacer.</b></p>
       <label class="f" for="cuBx">Escribe BORRAR para confirmar<input class="inp" id="cuBx" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10"></label><p class="tiny" id="cuBm" role="alert"></p>
       <div class="list"><button class="btn pri" type="button" id="cuBy" style="background:var(--bad);border-color:var(--bad)">Borrar mi cuenta</button><button class="btn ghost" type="button" data-act="close">Cancelar</button></div>`,b2=>{
       b2.querySelector('#cuBy').addEventListener('click',async e=>{const t=b2.querySelector('#cuBx').value.trim().toUpperCase(); if(t!=='BORRAR'){b2.querySelector('#cuBm').textContent='Escribe BORRAR para confirmar.'; return;}
