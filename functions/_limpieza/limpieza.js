@@ -52,6 +52,15 @@ export async function limpiar(env) {
   const db = env.DB, n = ahora();
   await preparar(db);
 
+  // 0) Lo mismo que limpiar() de la app, pero cada día aunque nadie pida códigos: la privacidad promete
+  //    códigos borrados en 24 h y huellas de conexión de 24 h. Sesiones caducadas fuera.
+  const l = await db.batch([
+    db.prepare('DELETE FROM codigos WHERE caduca < ?1').bind(n - DIA),
+    db.prepare('DELETE FROM sesiones WHERE caduca < ?1').bind(n),
+    db.prepare('DELETE FROM limites WHERE ventana < ?1').bind(n - DIA),
+  ]);
+  res.limpiadas = l.reduce((s, x) => s + ((x.meta && x.meta.changes) || 0), 0);
+
   // 1) Quien entró después del aviso conserva su cuenta: se le quita el aviso.
   const v = await db.prepare(`UPDATE usuarios AS u SET aviso_el = NULL WHERE u.aviso_el IS NOT NULL AND ${ACTIVIDAD} > u.aviso_el`).run();
   res.vueltas = (v.meta && v.meta.changes) || 0;
