@@ -1,5 +1,6 @@
 // GET /api/cuenta
-import { entrada, error, resp, sesion, tapar } from '../_lib/cuenta.js';
+import { entrada, error, resp, sesion, tapar, otroMetodo } from '../_lib/cuenta.js';
+export const onRequest = otroMetodo('GET'); // cualquier otro método: 405 (o 404 apagada)
 export async function onRequestGet(ctx) {
   const { env, request } = ctx;
   const e = await entrada(ctx, { cuerpo: false }); if (e.fallo) return e.fallo;

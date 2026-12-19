@@ -14,6 +14,10 @@ export function resp(status, obj, extra = {}) {
   });
 }
 export const error = (status, codigo, mas = {}) => resp(status, { ok: false, error: codigo, ...mas });
+// Cualquier otro método (p. ej. un GET a una ruta de solo POST): 405 en JSON, o 404 «apagado» con la cuenta apagada.
+// Sin esto, Cloudflare contestaba con la página de la app (200, text/html). Uso: export const onRequest = otroMetodo('POST');
+export const otroMetodo = permitidos => ({ env }) => String(env.CUENTA_ON || '') !== '1'
+  ? error(404, 'apagado') : resp(405, { ok: false, error: 'metodo' }, { Allow: permitidos });
 
 // Todo pasa por aquí: interruptor, origen, cabecera X-LF y JSON.
 export async function entrada(ctx, { cuerpo = true } = {}) {

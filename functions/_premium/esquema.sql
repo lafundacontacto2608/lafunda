@@ -1,5 +1,6 @@
 -- La Funda · Premium: tablas de Premium en la base D1 enlazada como DB, la misma de «Mi cuenta» (se pega una vez en la consola de D1).
--- Ningún nombre de tabla coincide con los de cuenta.sql (usuarios, codigos, sesiones, datos, limites).
+-- Ningún nombre de tabla coincide con los de cuenta.sql (usuarios, codigos, sesiones, datos), salvo «limites», que es la MISMA
+-- tabla de cuenta.sql (misma forma; CREATE IF NOT EXISTS): /api/pagar cuenta ahí sus límites por conexión (app-pagarlimite-20261218).
 -- Sin nombre, correo ni tarjeta: eso lo tiene Stripe. Está dentro de functions/, que Cloudflare no publica como archivo.
 CREATE TABLE IF NOT EXISTS licencias (
   codigo TEXT PRIMARY KEY,          -- LF-XXXX-XXXX-XXXX
@@ -14,7 +15,7 @@ CREATE TABLE IF NOT EXISTS licencias (
   sesion TEXT UNIQUE,               -- id del pago de Stripe (cs_...), para entregar el código tras pagar
   texto_version TEXT                -- versión del texto aceptado (casilla de 18 años)
 );
-CREATE TABLE IF NOT EXISTS reservas (id TEXT PRIMARY KEY, caduca INTEGER NOT NULL);           -- plazas de fundador en pago (2 h)
+CREATE TABLE IF NOT EXISTS reservas (id TEXT PRIMARY KEY, caduca INTEGER NOT NULL);           -- plazas de fundador en pago (1 h)
 CREATE TABLE IF NOT EXISTS contador (id INTEGER PRIMARY KEY CHECK (id = 1), fundadores INTEGER NOT NULL);
 INSERT OR IGNORE INTO contador (id, fundadores) VALUES (1, 0);                                  -- solo sube, nunca baja
 CREATE TABLE IF NOT EXISTS eventos (id TEXT PRIMARY KEY, recibido INTEGER NOT NULL);            -- avisos de Stripe ya tratados (30 días)
@@ -23,4 +24,10 @@ CREATE TABLE IF NOT EXISTS desistimientos (
   pedido_el TEXT NOT NULL,          -- fecha y hora de la petición (UTC, ISO)
   reembolso TEXT NOT NULL,          -- pendiente | hecho | revisar a mano
   acuse TEXT NOT NULL               -- estado del acuse por correo
+);
+CREATE TABLE IF NOT EXISTS limites (              -- igual que en cuenta.sql: huella de la clave, inicio de la ventana y cuántas veces
+  clave TEXT NOT NULL,
+  ventana INTEGER NOT NULL,
+  cuenta INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (clave, ventana)
 );

@@ -1,5 +1,6 @@
 // POST /api/codigo · { correo, edad14: true, correos, anuncios, texto }
-import { entrada, error, resp, correoValido, limite, ipHuella, VENTANAS, codigo6, hmac, ahora, mandarCodigo, limpiar } from '../_lib/cuenta.js';
+import { entrada, error, resp, correoValido, limite, ipHuella, VENTANAS, codigo6, hmac, ahora, mandarCodigo, limpiar, otroMetodo } from '../_lib/cuenta.js';
+export const onRequest = otroMetodo('POST'); // cualquier otro método: 405 (o 404 apagada)
 export async function onRequestPost(ctx) {
   const { env, request } = ctx;
   const e = await entrada(ctx); if (e.fallo) return e.fallo;

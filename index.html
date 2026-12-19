@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-ut2Qvvwfp59k/fbba/IoGKwnJnSDH1uJPDtvN3wExc8=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-+TKZ25+kucdeirYqTUqqQAEppUxRQnEpXabGtNk/etw=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Funda</title>
 <meta name="description" content="La Funda: cómo está el mercado de cartas Pokémon, un buscador con filtros y la señal de color de cada carta, tu colección real y tu scouting con la evolución de su precio.">
@@ -1085,7 +1085,7 @@ window.LF_HIST={"base":"2020-01","now":"2026-11","sets":{"sv03.5":["151","2023-0
 document.addEventListener('error',e=>{const t=e.target; if(!t||t.tagName!=='IMG'||!t.hasAttribute('data-lferr')) return; const v=t.getAttribute('data-lferr'); t.removeAttribute('data-lferr'); if(v==='tpl'){if(window.__lfph) window.__lfph(t); return;} t.src=v==='ph'?window.LF_PH:v;},true);
 /* ==================== LA FUNDA · APP ====================
    Una sola página, sin servidor. Todo lo de cada persona se guarda en su navegador. */
-const APPV='2.15.6 · 17 dic 2026';
+const APPV='2.15.7 · 19 dic 2026';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -4953,8 +4953,8 @@ function lfCopia(){const data=JSON.stringify(lfDatos());
 function openCuenta(){
   if(CUENTA_ON){cuHoja(); return;}
   sheet(`<h3>Mi cuenta</h3>
-    <section class="cu-b"><b>Entrar con tu correo</b><p class="small muted">Muy pronto podrás entrar con tu correo y guardar tu colección para no perderla aunque cambies de móvil.</p>
-      <button class="btn out" type="button" disabled aria-disabled="true">Muy pronto</button></section>
+    <section class="cu-b"><b>Entrar con tu correo</b><p class="small muted">Estamos preparando la cuenta con tu correo para que guardes tu colección aunque cambies de móvil.</p>
+      <button class="btn out" type="button" disabled aria-disabled="true">En preparación</button></section>
     <section class="cu-b"><b>Tus datos están en este móvil</b><p class="small muted">Tu colección, tu scouting, tu lista y tus recordatorios se guardan solo en este móvil. Haz una copia de seguridad para pasarlos a otro móvil o no perderlos.</p>
       <div class="btns"><button class="btn pri" type="button" id="cuExp">Hacer copia de seguridad</button><button class="btn out" type="button" id="cuImp">Recuperar una copia</button></div></section>`,box=>{
     box.querySelector('#cuExp').addEventListener('click',lfCopia);

@@ -3,6 +3,8 @@
    Las claves llegan como variables cifradas de Cloudflare (env); nunca van en el código.
    Variables: STRIPE_SECRETA (sk_...), STRIPE_FIRMA (whsec_...), PRECIO_MENSUAL, PRECIO_ANUAL, PRECIO_FUNDADOR (price_...),
    ORIGEN (https://lafunda.app) y la base D1 enlazada como DB (la misma de «Mi cuenta»; tablas aparte). STRIPE_API solo sirve para pruebas en local.
+   CUENTA_SAL (la misma de «Mi cuenta»): /api/pagar la usa para la huella de la conexión del límite de pagos; sin ella, 503.
+   Opcionales: PAGAR_HORA (5), PAGAR_DIA (20) y RESERVAS_MAX (20).
    PREMIUM_ON: el interruptor. Mientras no valga "1", todas las rutas de Premium dan 404 «apagado» (app-premiumserv-20261217). */
 
 export const STRIPE_VERSION = '2024-06-20'; // fija la forma de las respuestas de Stripe
@@ -105,6 +107,7 @@ export async function limpiar(db, t = ahora()) {
   const hoy = fechaMadrid(t), hace30 = sumaDias(hoy, -30);
   await db.batch([
     db.prepare('DELETE FROM reservas WHERE caduca < ?1').bind(t),
+    db.prepare('DELETE FROM limites WHERE ventana < ?1').bind(t - DIA), // límites de /api/pagar (y de «Mi cuenta»): 24 h
     db.prepare('DELETE FROM eventos WHERE rowid IN (SELECT rowid FROM eventos WHERE recibido < ?1 LIMIT 200)').bind(t - 30 * DIA),
     // 1) desistimiento: a los 30 días se borran la licencia y su registro de desistimiento
     db.prepare("DELETE FROM desistimientos WHERE codigo IN (SELECT codigo FROM licencias WHERE estado = 'desistida' AND desistido_el < ?1 LIMIT 50)").bind(hace30),

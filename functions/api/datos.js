@@ -1,5 +1,6 @@
 // GET /api/datos · PUT /api/datos { version, datos }
-import { entrada, error, resp, sesion, ahora } from '../_lib/cuenta.js';
+import { entrada, error, resp, sesion, ahora, otroMetodo } from '../_lib/cuenta.js';
+export const onRequest = otroMetodo('GET, PUT'); // cualquier otro método: 405 (o 404 apagada)
 const MAX = 256 * 1024;
 export async function onRequestGet(ctx) {
   const { env, request } = ctx;

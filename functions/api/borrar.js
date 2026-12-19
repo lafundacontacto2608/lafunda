@@ -1,5 +1,6 @@
 // POST /api/borrar · { confirmar: "BORRAR" } — lo borra todo al momento.
-import { entrada, error, resp, sesion, cookieFuera } from '../_lib/cuenta.js';
+import { entrada, error, resp, sesion, cookieFuera, otroMetodo } from '../_lib/cuenta.js';
+export const onRequest = otroMetodo('POST'); // cualquier otro método: 405 (o 404 apagada)
 export async function onRequestPost(ctx) {
   const { env, request } = ctx;
   const e = await entrada(ctx); if (e.fallo) return e.fallo;
