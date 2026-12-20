@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-+TKZ25+kucdeirYqTUqqQAEppUxRQnEpXabGtNk/etw=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-JPhsyAjXT2Ad73N81m14rqz5KFX7TybI3vAHoCmaP7o=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Funda</title>
 <meta name="description" content="La Funda: cómo está el mercado de cartas Pokémon, un buscador con filtros y la señal de color de cada carta, tu colección real y tu scouting con la evolución de su precio.">
@@ -3368,7 +3368,45 @@ function ownSVG(h,W){
    Sin cobro, sin /api y sin cuentas: los botones de pagar y «Ya soy Premium» no hacen nada. */
 const PREMIUM_ON=false;
 const PREMKEY='lf-prem-v1', FREE_AVISOS=3, FREE_CARPETAS=1;
+/* «Suscribirme y pagar» solo se puede pulsar con «Tengo 18 años o más» marcada Y con el pago listo (Stripe o /api).
+   Hoy no hay pago: false, y el botón sigue desactivado aunque se marque la casilla (Legal 28/11, respuesta 2). */
+const PREM_PAGO=false;
+/* Versión del texto que acepta quien paga (casilla de 18 años, precios y condiciones de esta hoja). /api/pagar la guarda
+   con la licencia: cámbiala cuando cambie el texto de la hoja (solo letras, números, espacio, punto, guion y _; 40 como mucho). */
+const PREM_TEXTO='Hazte Premium v1 2026-12-09';
+const premPlanes=`<div role="radiogroup" aria-label="Elige tu plan"><p class="small"><b>Elige tu plan</b></p>
+    <label class="chk"><input type="radio" name="premPlan" value="mensual" checked><span>Mensual: 4,99 € al mes, IVA incluido (2,99 € si aún quedan plazas de fundador)</span></label>
+    <label class="chk"><input type="radio" name="premPlan" value="anual"><span>Anual: 39 € al año, IVA incluido</span></label></div>
+    <p class="tiny">Antes de pagar, la página de pago de Stripe te enseña el plan y el precio final.</p>
+    `;
 let PREM=lsGet0(PREMKEY,{}); if(!PREM||typeof PREM!=='object') PREM={};
+/* /api del Premium (app-premiumconectar-20261208). Solo con PREMIUM_ON: POST JSON a la propia web, sin cookies, 15 s como mucho.
+   Devuelve {st, d}: st 0 = sin red o cortado. Nunca lanza error. */
+async function premApi(ruta,datos){
+  if(!PREMIUM_ON||!/^(pagar|estado|portal|desistir)$/.test(ruta)) return {st:0,d:null};
+  const ac=new AbortController(), t=setTimeout(()=>ac.abort(),15000);
+  try{
+    const r=await fetch('/api/'+ruta,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos||{}),cache:'no-store',credentials:'omit',signal:ac.signal});
+    let d=null; try{d=await r.json();}catch(e){}
+    return {st:r.status,d:d&&typeof d==='object'&&!Array.isArray(d)?d:null};
+  }catch(e){return {st:0,d:null};}
+  finally{clearTimeout(t);}
+}
+const premGuarda=()=>lsSet0(PREMKEY,PREM);
+const premCodOk=c=>typeof c==='string'&&/^LF-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(c);
+/* Comprueba el código con /api/estado. true = la respuesta ha cambiado PREM. Sin red o con error, PREM se queda como estaba. */
+async function premRefrescar(){
+  if(!premCodOk(PREM.cod)) return false;
+  const r=await premApi('estado',{codigo:PREM.cod});
+  if(r.st!==200||!r.d) return false;
+  if(r.d.premium===true&&premFecha(r.d.hasta)){
+    PREM=Object.assign({},PREM,{plan:['mensual','anual','fundador'].includes(r.d.plan)?r.d.plan:'',hasta:r.d.hasta,baja:r.d.baja===true,des:premFecha(r.d.desistir_hasta)?r.d.desistir_hasta:'',chk:Date.now()});
+  }else if(r.d.premium===false){
+    PREM=Object.assign({},PREM,{hasta:'',baja:false,des:'',chk:Date.now()});   /* se guarda el código: si paga tarde, vuelve */
+  }else return false;
+  premGuarda(); return true;
+}
+if(PREMIUM_ON&&premCodOk(PREM.cod)&&!(Date.now()-(PREM.chk||0)<864e5)) setTimeout(()=>{premRefrescar().catch(()=>{});},3000);
 /* Premium = hay código, no ha vencido y la última comprobación buena fue hace 7 días como mucho. No va en la copia de seguridad. */
 /* F34: solo vale una fecha AAAA-MM-DD que exista de verdad («2027-13-45» o «2027-02-30» no valen) */
 const premFecha=s=>{if(typeof s!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s)) return false; const [y,m,d]=s.split('-').map(Number), x=new Date(Date.UTC(y,m-1,d)); return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===d;};
@@ -3389,9 +3427,95 @@ function premiumSheet(k){
     <p class="tiny">Se renueva sola cada mes (o cada año) hasta que la canceles; puedes cancelar cuando quieras desde «<a href="#tool/cuenta" data-cuenta>Mi cuenta</a>» y sigues teniendo Premium hasta el final del periodo pagado.</p>
     <p class="tiny">Tienes 14 días para desistir y recuperar tu dinero con el botón «Desistir del contrato aquí».</p>
     <label class="chk"><input type="checkbox" id="premEdad"><span>Tengo 18 años o más.</span></label>
+    <p class="tiny">El pago lo gestiona Stripe y recibirás la factura por correo. Si cancelas y vuelves, pagarás el precio de ese momento.</p>
+    <p class="tiny">[Legal: quién vende — Sergio Ramos Torres, NIF tras el alta, lafundacontacto2608@gmail.com] <a href="#privacidad" data-condiciones>Aviso legal, condiciones y privacidad</a></p>
     <p class="tiny">No es asesoramiento financiero.</p>
-    <div class="btns"><button class="btn pri" type="button" disabled>Pagar (aún no disponible)</button><button class="btn ghost" type="button" disabled>Ya soy Premium (aún no disponible)</button></div>`,
-    el=>{const a=el.querySelector('[data-cuenta]'); if(a) a.addEventListener('click',e=>{e.preventDefault(); closeSheet(); go('tool/cuenta');});});
+    ${PREM_PAGO?premPlanes:''}<div class="btns"><button class="btn pri" type="button" id="premPagar" disabled>Suscribirme y pagar${PREM_PAGO?'':' (aún no disponible)'}</button><button class="btn ghost" type="button" id="premYa"${PREM_PAGO?'':' disabled'}>Ya soy Premium${PREM_PAGO?'':' (aún no disponible)'}</button></div>${PREM_PAGO?'<p class="tiny" id="premMsg" role="status"></p>':''}`,
+    el=>{const a=el.querySelector('[data-cuenta]'); if(a) a.addEventListener('click',e=>{e.preventDefault(); closeSheet(); go('tool/cuenta');});
+      const c=el.querySelector('[data-condiciones]'); if(c) c.addEventListener('click',e=>{e.preventDefault(); closeSheet(); go('privacidad');});
+      const ed=el.querySelector('#premEdad'), pg=el.querySelector('#premPagar');
+      if(ed&&pg){const upd=()=>{pg.disabled=!(ed.checked&&PREM_PAGO);}; ed.addEventListener('change',upd); upd();}
+      if(PREMIUM_ON&&PREM_PAGO){if(pg) pg.addEventListener('click',e=>premPagar(e,el)); const ya=el.querySelector('#premYa'); if(ya) ya.addEventListener('click',premYaSoy);}});
+}
+/* PARTE B (app-premiumconectar-20261208): pagar, «Ya soy Premium» y vuelta de Stripe. Solo con PREMIUM_ON y PREM_PAGO. */
+const premPagoOk=u=>{try{const x=new URL(u); return x.protocol==='https:'&&x.hostname==='checkout.stripe.com'&&!x.port&&!x.username&&!x.password;}catch(e){return false;}};
+const premSesOk=c=>typeof c==='string'&&/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(c);
+const premPerdido=()=>'mailto:'+PREMAIL+'?subject='+encodeURIComponent('Premium: he perdido mi código');
+async function premPagar(e,el){
+  const b=e.currentTarget, m=el.querySelector('#premMsg'), ed=el.querySelector('#premEdad');
+  if(b.disabled||!ed||!ed.checked) return;
+  const r0=el.querySelector('input[name="premPlan"]:checked'), plan=r0&&r0.value==='anual'?'anual':'mensual';
+  b.disabled=true; if(m) m.textContent='Abriendo la página de pago…';
+  const r=await premApi('pagar',{plan,mayor18:true,texto:PREM_TEXTO});
+  if(r.st===200&&r.d&&typeof r.d.url==='string'&&premPagoOk(r.d.url)){location.assign(r.d.url); return;}
+  b.disabled=!ed.checked;
+  const er=r.d&&typeof r.d.error==='string'?r.d.error:'';
+  if(m) m.textContent=er==='sin_configurar'?'El pago aún no está disponible. Prueba más tarde.'
+    :r.st===429&&er==='limite'?'Has intentado pagar muchas veces seguidas. Espera un rato y prueba otra vez.'
+    :r.st===429&&er==='ocupado'?'Ahora mismo hay muchas personas pagando una plaza de fundador. Prueba otra vez en unos minutos.'
+    :'No hemos podido abrir la página de pago. Prueba otra vez en un momento.';
+}
+/* guarda lo que da /api/estado (con código o con la sesión del pago) */
+function premAlta(d,cod){
+  PREM=Object.assign({},PREM,{cod,plan:['mensual','anual','fundador'].includes(d.plan)?d.plan:'',hasta:d.hasta,baja:d.baja===true,des:premFecha(d.desistir_hasta)?d.desistir_hasta:'',chk:Date.now()});
+  delete PREM.ses; delete PREM.sesEl; delete PREM.desistido; premGuarda();
+}
+function premYaSoy(){
+  sheet(`<h3>Ya soy Premium</h3>
+    <label class="f" for="premCod">Tu código Premium<input class="inp" id="premCod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" maxlength="24" placeholder="LF-XXXX-XXXX-XXXX"></label>
+    <div class="btns"><button class="btn ghost" type="button" data-act="close">Volver</button><button class="btn pri" type="button" id="premCodOk">Comprobar</button></div>
+    <p class="tiny" id="premCodMsg" role="status"></p>
+    <p class="tiny">¿Has perdido el código? <a href="${esc(premPerdido())}">Escríbenos</a>.</p>`,
+    el=>{const i=el.querySelector('#premCod'), b=el.querySelector('#premCodOk'), m=el.querySelector('#premCodMsg');
+      const ir=async()=>{
+        if(b.disabled) return; const cod=String(i.value||'').trim().toUpperCase();
+        if(!premCodOk(cod)){m.textContent='Escribe el código tal y como te lo dimos: LF- y tres grupos de 4 letras o números.'; return;}
+        b.disabled=true; m.textContent='Comprobando…';
+        const r=await premApi('estado',{codigo:cod}); b.disabled=false;
+        if(r.st===200&&r.d&&r.d.premium===true&&premFecha(r.d.hasta)){premAlta(r.d,cod); closeSheet(); go('tool/cuenta'); toast('Listo: tienes Premium hasta el '+fdate(PREM.hasta)); return;}
+        m.innerHTML=r.st===200&&r.d&&r.d.premium===false?`Ese código no tiene Premium activo. Si crees que es un error, <a href="${esc(premPerdido())}">escríbenos</a>.`
+          :r.st===400?'Ese código no es válido. Revísalo y prueba otra vez.':'No hemos podido comprobarlo. Prueba otra vez en un momento.';
+      };
+      b.addEventListener('click',ir); i.addEventListener('keydown',e=>{if(e.key==='Enter') ir();});});
+}
+/* Vuelta de Stripe. La sesión de pago (cs_…) sale de la dirección al momento y se guarda 24 h por si el aviso de Stripe tarda. */
+let _premVuelta=false;
+async function premCobro(ver){
+  if(_premVuelta||!premSesOk(PREM.ses)) return; _premVuelta=true;
+  try{
+    if(ver) sheet(`<h3>Comprobando tu pago…</h3><p class="small">Un momento: estamos preparando tu código Premium.</p>`);
+    for(let i=0;i<10;i++){
+      const r=await premApi('estado',{sesion:PREM.ses});
+      if(r.st===200&&r.d&&r.d.premium===true&&premCodOk(r.d.codigo)&&premFecha(r.d.hasta)){premAlta(r.d,r.d.codigo); if(location.hash==='#tool/cuenta') toolCuenta(true); premCodigoNuevo(); return;}
+      if(r.st===410||r.st===400||(r.st===200&&r.d&&r.d.premium===false)){delete PREM.ses; delete PREM.sesEl; premGuarda();
+        if(ver) sheet(`<h3>No hemos podido darte el código</h3><p class="small">Si has pagado, escríbenos con la fecha del pago y te lo damos: <a href="${esc(premPerdido())}">escribir a La Funda</a>.</p><div class="btns"><button class="btn pri" type="button" data-act="close">Entendido</button></div>`);
+        return;}
+      if(!(r.st===200&&r.d&&r.d.pendiente===true)) break;   /* sin red o error: se vuelve a probar al abrir la app */
+      await new Promise(z=>setTimeout(z,3000));
+    }
+    if(ver) sheet(`<h3>Tu pago se está procesando</h3><p class="small">Aún no tenemos tu código. Vuelve a abrir La Funda en unos minutos y te lo enseñamos.</p><div class="btns"><button class="btn pri" type="button" data-act="close">Entendido</button></div>`);
+  }finally{_premVuelta=false;}
+}
+function premCodigoNuevo(){
+  sheet(`<h3>Ya eres Premium</h3>
+    <p class="small">Tu código Premium: <b>${esc(PREM.cod)}</b></p>
+    <p class="small">Guárdalo: lo necesitas para cancelar, desistir o usar Premium en otro móvil. Haz una captura de esta pantalla.</p>
+    <p class="tiny">Tienes Premium hasta el <b>${esc(fdate(PREM.hasta))}</b>. Lo ves cuando quieras en «Mi cuenta».</p>
+    <div class="btns"><button class="btn pri" type="button" data-act="close">Entendido</button></div>`);
+}
+function premVuelta(){
+  if(!PREMIUM_ON||!PREM_PAGO) return;
+  const m=/^#premium\/(?:ok\/([^/?#]{1,240})|cancelado)$/.exec(location.hash); if(!m) return;
+  const cs=m[1];
+  try{history.replaceState(null,'','#tool/cuenta');}catch(e){}
+  route();
+  if(cs===undefined){sheet(`<h3>Pago cancelado</h3><p class="small">Has vuelto sin pagar: no se ha cobrado nada. Puedes hacerte Premium cuando quieras.</p><div class="btns"><button class="btn pri" type="button" data-act="close">Entendido</button></div>`); return;}
+  if(!premSesOk(cs)) return;
+  PREM=Object.assign({},PREM,{ses:cs,sesEl:Date.now()}); premGuarda(); premCobro(true);
+}
+if(PREMIUM_ON&&PREM_PAGO){
+  window.addEventListener('hashchange',premVuelta);
+  setTimeout(()=>{premVuelta(); if(premSesOk(PREM.ses)&&!_premVuelta){if(Date.now()-(PREM.sesEl||0)<864e5) premCobro(true); else {delete PREM.ses; delete PREM.sesEl; premGuarda();}}},0);
 }
 
 /* «Mi cuenta» (F23): estado de Premium, baja y desistimiento. Solo existe con PREMIUM_ON encendido.
@@ -3405,26 +3529,62 @@ function premCorreo(que){
   return 'mailto:'+PREMAIL+'?subject='+encodeURIComponent(baja?'Cancelar mi suscripción Premium':'Desisto del contrato Premium')+'&body='+encodeURIComponent(cuerpo);
 }
 const premCorreoNota=`<p class="tiny">Se abre tu correo con el mensaje ya escrito: pulsa Enviar. Si no se abre, escríbenos a <b>${PREMAIL}</b>.</p>`;
-function toolCuenta(){
+function toolCuenta(sinComprobar){
   header('Mi cuenta',{back:true,to:'mas'});
-  const p=esPremium(), hasta=premFecha(PREM.hasta)?fdate(PREM.hasta):'';
-  $('view').innerHTML=`<section class="card"><h2>Tu Premium</h2><p class="small">${p?'Tienes Premium'+(hasta?' hasta el <b>'+esc(hasta)+'</b>':'')+'.':'Ahora usas la versión gratis: '+FREE_AVISOS+' avisos de precio y '+FREE_CARPETAS+' carpeta de Scouting.'}</p></section>
+  const p=esPremium(), hasta=premFecha(PREM.hasta)?fdate(PREM.hasta):'', cod=premCodOk(PREM.cod)?PREM.cod:'';
+  const des=p&&premFecha(PREM.des)&&PREM.des>=today(), j=PREM.desistido&&typeof PREM.desistido==='object'?PREM.desistido:null;
+  $('view').innerHTML=`<section class="card"><h2>Tu Premium</h2><p class="small">${p?'Tienes Premium'+(hasta?' hasta el <b>'+esc(hasta)+'</b>':'')+'.'+(PREM.baja?' Ya la has cancelado: no se renovará.':''):'Ahora usas la versión gratis: '+FREE_AVISOS+' avisos de precio y '+FREE_CARPETAS+' carpeta de Scouting.'}</p>
+      ${cod?`<p class="tiny">Tu código Premium: <b>${esc(cod)}</b>. Guárdalo: lo necesitas para cancelar o desistir.</p>`:''}
+      ${j?`<p class="tiny">Desististe del contrato el <b>${esc(String(j.el||''))}</b>.</p>`:''}</section>
     ${p?`<section class="card"><h2>Cancelar la suscripción</h2>
       <p class="tiny">[Legal: cómo darte de baja y hasta cuándo sigues teniendo Premium (TRLGDCU art. 62.3)]</p>
-      <a class="btn out" href="${esc(premCorreo('baja'))}">Cancelar suscripción</a>${premCorreoNota}</section>
-    <section class="card"><h2>Desistir del contrato</h2>
+      ${PREM.baja?'':'<button class="btn out" type="button" id="cuBaja">Cancelar suscripción</button>'}<p class="tiny" id="cuBajaMsg" role="status"></p></section>
+    ${des?`<section class="card"><h2>Desistir del contrato</h2>
       <p class="tiny">[Legal: plazo de 14 días desde el primer pago y cuánto dinero se devuelve]</p>
-      <button class="btn out" type="button" id="cuDes">Desistir del contrato aquí</button></section>`:''}`;
+      <p class="tiny">Puedes desistir hasta el <b>${esc(fdate(PREM.des))}</b>, incluido.</p>
+      <button class="btn out" type="button" id="cuDes">Desistir del contrato aquí</button></section>`:''}`:''}
+    <section class="card"><h2>¿Pagaste y no tienes el código?</h2>
+      <p class="tiny">Escríbenos para cancelar o desistir: <a href="${esc(premCorreo('baja'))}">cancelar por correo</a> · <a href="${esc(premCorreo('desistir'))}">desistir por correo</a>.</p>${premCorreoNota}</section>`;
+  const b=$('cuBaja'); if(b) b.addEventListener('click',premPortal);
   const d=$('cuDes'); if(d) d.addEventListener('click',premDesistir);
+  if(!sinComprobar&&cod&&!(Date.now()-(PREM.chk||0)<60000))
+    premRefrescar().then(c=>{if(c&&location.hash==='#tool/cuenta'&&$('sheet').hidden) toolCuenta(true);}).catch(()=>{});
 }
-/* segundo paso del desistimiento (Legal 28/11, directiva (UE) 2023/2673) */
+/* «Cancelar suscripción»: el portal de clientes de Stripe (cancelar, cambiar la tarjeta, facturas). Si falla, el correo. */
+async function premPortal(e){
+  const b=e.currentTarget, m=$('cuBajaMsg'); if(b.disabled) return; b.disabled=true; if(m) m.textContent='Abriendo la página de pagos…';
+  const r=await premApi('portal',{codigo:PREM.cod});
+  if(r.st===200&&r.d&&typeof r.d.url==='string'&&/^https:\/\/billing\.stripe\.com\/[\w\-\/]{1,300}$/.test(r.d.url)){location.assign(r.d.url); return;}
+  b.disabled=false;
+  if(m) m.innerHTML=`No hemos podido abrir la página de pagos. Prueba otra vez o <a href="${esc(premCorreo('baja'))}">cancela por correo</a>.`;
+}
+/* segundo paso del desistimiento (Legal 28/11, directiva (UE) 2023/2673): /api/desistir y justificante */
 function premDesistir(){
   sheet(`<h3>Desistir del contrato</h3>
     <p class="tiny">[Legal: qué pasa al confirmar y el acuse de recibo por correo]</p>
-    <div class="btns"><button class="btn ghost" type="button" data-act="close">Volver</button><a class="btn pri" href="${esc(premCorreo('desistir'))}">Confirmar desistimiento</a></div>
-    ${premCorreoNota}`);
+    <div class="btns"><button class="btn ghost" type="button" data-act="close">Volver</button><button class="btn pri" type="button" id="desOk">Confirmar desistimiento</button></div>
+    <p class="tiny" id="desMsg" role="status"></p>`,
+    el=>{el.querySelector('#desOk').addEventListener('click',async e=>{
+      const b=e.currentTarget, m=el.querySelector('#desMsg'); if(b.disabled) return; b.disabled=true; m.textContent='Enviando…';
+      const r=await premApi('desistir',{codigo:PREM.cod,confirmar:true});
+      if(r.st===200&&r.d&&r.d.ok===true){
+        const j={cod:PREM.cod,el:String(r.d.pedido_texto||'').slice(0,60),reembolso:r.d.reembolso==='hecho'?'hecho':'en trámite'};
+        PREM=Object.assign({},PREM,{hasta:'',baja:false,des:'',chk:Date.now(),desistido:j}); premGuarda();
+        closeSheet(); setTimeout(()=>{toolCuenta(true); premJustificante(j);},60); return;
+      }
+      b.disabled=false;
+      m.innerHTML=r.d&&r.d.error==='plazo'&&premFecha(r.d.plazo_hasta)?`El plazo para desistir acabó el ${esc(fdate(r.d.plazo_hasta))}.`
+        :`No hemos podido enviarlo. Prueba otra vez o <a href="${esc(premCorreo('desistir'))}">desiste por correo</a>.`;
+    });});
 }
-
+function premJustificante(j){
+  sheet(`<h3>Desistimiento recibido</h3>
+    <p class="small">Recibido el <b>${esc(j.el)}</b>. Código: <b>${esc(j.cod)}</b>. Ya usas la versión gratis.</p>
+    <p class="small">${j.reembolso==='hecho'?'[Legal: devolución hecha: todo lo pagado, al mismo medio de pago]':'[Legal: devolución en trámite: en 14 días como mucho, al mismo medio de pago]'}</p>
+    <p class="tiny">[Legal: acuse de recibo por correo]</p>
+    <p class="tiny">Haz una captura de esta pantalla para guardarla.</p>
+    <div class="btns"><button class="btn pri" type="button" data-act="close">Entendido</button></div>`);
+}
 /* ==================== MI LISTA: VIGILANCIA Y RECORDATORIOS ==================== */
 const refHref=o=>o.kind==='box'?'#caja/'+(Math.floor(+o.idProduct)||0):'#carta/'+safeLang(o.lang)+'/'+encodeURIComponent(String(o.id||''));
 const refPic=o=>o.kind==='box'?thumbBox(o.type):`<img loading="lazy" src="${esc(imgLow(o.image))}" alt="" ${IMGERR}>`;
