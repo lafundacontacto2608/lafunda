@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-JPhsyAjXT2Ad73N81m14rqz5KFX7TybI3vAHoCmaP7o=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-YSuHfSXvErEJhV2MFoGGAzUE3y9Dqmjb+k55GgZuF44=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Funda</title>
 <meta name="description" content="La Funda: cómo está el mercado de cartas Pokémon, un buscador con filtros y la señal de color de cada carta, tu colección real y tu scouting con la evolución de su precio.">
@@ -3554,7 +3554,7 @@ function toolCuenta(sinComprobar){
 async function premPortal(e){
   const b=e.currentTarget, m=$('cuBajaMsg'); if(b.disabled) return; b.disabled=true; if(m) m.textContent='Abriendo la página de pagos…';
   const r=await premApi('portal',{codigo:PREM.cod});
-  if(r.st===200&&r.d&&typeof r.d.url==='string'&&/^https:\/\/billing\.stripe\.com\/[\w\-\/]{1,300}$/.test(r.d.url)){location.assign(r.d.url); return;}
+  if(r.st===200&&r.d&&typeof r.d.url==='string'&&/^https:\/\/billing\.stripe\.com\/[\w\-\/]{1,300}$/.test(r.d.url)){PREM=Object.assign({},PREM,{chk:0}); premGuarda(); location.assign(r.d.url); return;}
   b.disabled=false;
   if(m) m.innerHTML=`No hemos podido abrir la página de pagos. Prueba otra vez o <a href="${esc(premCorreo('baja'))}">cancela por correo</a>.`;
 }
