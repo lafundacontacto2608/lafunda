@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-XOhU+bCxS1cdvOPXJpcOQDHhbXRRj+RwVeT2LniMHBo=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-g+pWYG2bQm3VcLaOX91eKe81d7HeX6qYA3AIplwPEYw=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Funda</title>
 <meta name="description" content="La Funda: cómo está el mercado de cartas Pokémon, un buscador con filtros y la señal de color de cada carta, tu colección real y tu scouting con la evolución de su precio.">
@@ -2008,9 +2008,10 @@ function camInApp(){
 async function camDiag(x){
   const n=(x&&x.name)||'Error', m=String((x&&x.message)||''), br=camBrowser(), inst=matchMedia('(display-mode: standalone)').matches;
   let st='?'; try{st=(await navigator.permissions.query({name:'camera'})).state;}catch(e){}
-  const site=br==='Chrome'?'Chrome → los tres puntos → Configuración → Configuración de sitios → Cámara: el interruptor encendido y, si sergiora202608-ai.github.io está en «Bloqueados», tócalo y pon «Permitir».'
-    :br==='Samsung Internet'?'Samsung Internet → las tres rayas → Ajustes → Sitios y descargas → Permisos de sitios → Cámara: que sergiora202608-ai.github.io no esté bloqueado.'
-    :`${br} → Configuración → permisos de sitios → Cámara: que sergiora202608-ai.github.io no esté bloqueado.`;
+  const web=location.hostname||'lafunda.app';
+  const site=br==='Chrome'?`Chrome → los tres puntos → Configuración → Configuración de sitios → Cámara: el interruptor encendido y, si ${web} está en «Bloqueados», tócalo y pon «Permitir».`
+    :br==='Samsung Internet'?`Samsung Internet → las tres rayas → Ajustes → Sitios y descargas → Permisos de sitios → Cámara: que ${web} no esté bloqueado.`
+    :`${br} → Configuración → permisos de sitios → Cámara: que ${web} no esté bloqueado.`;
   const sys=`Ajustes del móvil → Aplicaciones → ${br} → Permisos → Cámara → Permitir.`;
   let text;
   if(n==='NotAllowedError'||n==='SecurityError'){
