@@ -123,9 +123,12 @@ export async function sesion(env, request) {
   return { usuario: s.usuario, huella: h };
 }
 
+// Brevo: BREVO_URL solo sirve para pruebas en local; si apunta a otra web, se usa la de Brevo (la clave nunca sale a otro sitio).
+const brevoUrl = env => env.BREVO_URL && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/[\w\/.-]*)?$/.test(env.BREVO_URL) ? env.BREVO_URL : 'https://api.brevo.com/v3/smtp/email';
+
 export async function mandarCodigo(env, correo, cod) {
   if (!env.BREVO_CLAVE) return false;
-  const r = await fetch(env.BREVO_URL || 'https://api.brevo.com/v3/smtp/email', {
+  const r = await fetch(brevoUrl(env), {
     method: 'POST',
     headers: { 'api-key': env.BREVO_CLAVE, 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
@@ -143,7 +146,7 @@ export async function mandarCodigo(env, correo, cod) {
 // falta programar el aviso y el borrado (lista «Antes de encender» del doc de Legal). fecha = «dd/mm/aaaa».
 export async function mandarAviso(env, correo, fecha) {
   if (!env.BREVO_CLAVE || !/^\d{2}\/\d{2}\/\d{4}$/.test(fecha)) return false;
-  const r = await fetch(env.BREVO_URL || 'https://api.brevo.com/v3/smtp/email', {
+  const r = await fetch(brevoUrl(env), {
     method: 'POST',
     headers: { 'api-key': env.BREVO_CLAVE, 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
