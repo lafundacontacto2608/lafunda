@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-YSuHfSXvErEJhV2MFoGGAzUE3y9Dqmjb+k55GgZuF44=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-XOhU+bCxS1cdvOPXJpcOQDHhbXRRj+RwVeT2LniMHBo=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Funda</title>
 <meta name="description" content="La Funda: cómo está el mercado de cartas Pokémon, un buscador con filtros y la señal de color de cada carta, tu colección real y tu scouting con la evolución de su precio.">
@@ -3451,8 +3451,8 @@ async function premPagar(e,el){
   b.disabled=!ed.checked;
   const er=r.d&&typeof r.d.error==='string'?r.d.error:'';
   if(m) m.textContent=er==='sin_configurar'?'El pago aún no está disponible. Prueba más tarde.'
-    :r.st===429&&er==='limite'?'Has intentado pagar muchas veces seguidas. Espera un rato y prueba otra vez.'
-    :r.st===429&&er==='ocupado'?'Ahora mismo hay muchas personas pagando una plaza de fundador. Prueba otra vez en unos minutos.'
+    :r.st===429&&er==='limite'?'Se han hecho muchos intentos de pago seguidos desde esta conexión. Prueba otra vez más tarde.'
+    :r.st===429&&er==='ocupado'?'Ahora mismo hay muchos pagos de plaza de fundador sin terminar y no podemos abrir el tuyo. Prueba otra vez dentro de un rato.'
     :'No hemos podido abrir la página de pago. Prueba otra vez en un momento.';
 }
 /* guarda lo que da /api/estado (con código o con la sesión del pago) */
