@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-vQjoMcufk/IK3XQyKoER37vRFSx1LeNSExsE2Jt0FcI=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-utd1IQgGter+KUaMiggBO+FVeuhY+rGO01Eoghr3mUQ=' 'sha256-K4BlR+r6d0k67Lj//MmpNcYJGBfnuMmn5PFh3dkZ4oE=' 'sha256-byArp+TR0NV/ExuJnx5P4/bgmDq5lp/qCaBG1zazBBE=' 'sha256-F2JUOEXpoQuE0Gu8duSpsWi6gzsuotUjAZ1N/3dxHs4=' 'sha256-35Jq2KlKqRtSJ9zqmHAloFZoSecSF3hnB5NGGzn+N+Q=' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://api.tcgdex.net https://www.pokemonpricetracker.com https://api.frankfurter.dev https://docs.google.com https://cloudflareinsights.com; img-src 'self' data: blob: https://assets.tcgdex.net https://i.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Funda</title>
 <meta name="description" content="La Funda: cómo está el mercado de cartas Pokémon, un buscador con filtros y la señal de color de cada carta, tu colección real y tu scouting con la evolución de su precio.">
@@ -3500,7 +3500,8 @@ async function premCobro(ver){
 function premCodigoNuevo(){
   sheet(`<h3>Ya eres Premium</h3>
     <p class="small">Tu código Premium: <b>${esc(PREM.cod)}</b></p>
-    <p class="small">Guárdalo: lo necesitas para cancelar, desistir o usar Premium en otro móvil. Haz una captura de esta pantalla.</p>
+    <p class="small">${PREMLLAVE}</p>
+    <p class="small">Te sirve para cancelar, desistir o usar Premium en otro móvil. Haz una captura de esta pantalla.</p>
     <p class="tiny">Tienes Premium hasta el <b>${esc(fdate(PREM.hasta))}</b>. Lo ves cuando quieras en «Mi cuenta».</p>
     <div class="btns"><button class="btn pri" type="button" data-act="close">Entendido</button></div>`);
 }
@@ -3523,6 +3524,9 @@ if(PREMIUM_ON&&PREM_PAGO){
    Sin servidor ni cuentas: «Cancelar suscripción» y «Confirmar desistimiento» abren un correo ya escrito a La Funda.
    La app no guarda el correo ni manda nada sola. Con /api el botón de desistir saldrá solo los 14 días desde el primer pago. */
 const PREMAIL='lafundacontacto2608@gmail.com';
+/* B11 (auditoría 21/12): el código Premium es la llave de la suscripción. Texto final de Legal (22/12), tal cual; va junto al
+   código en la hoja «Ya eres Premium» y en «Mi cuenta». Solo se usa después de cargar (PREMAIL ya existe). */
+const PREMLLAVE=`Este código es la llave de tu Premium: guárdalo y no se lo enseñes a nadie, porque con él se pueden ver tus datos de pago y cancelar tu Premium. Si lo pierdes, escríbenos a <b>${PREMAIL}</b> y podrás cancelar o desistir igual.`;
 function premCorreo(que){
   const cod=typeof PREM.cod==='string'?PREM.cod.replace(/[^\w.\-]/g,'').slice(0,64):'';
   const baja=que==='baja';
@@ -3535,7 +3539,7 @@ function toolCuenta(sinComprobar){
   const p=esPremium(), hasta=premFecha(PREM.hasta)?fdate(PREM.hasta):'', cod=premCodOk(PREM.cod)?PREM.cod:'';
   const des=p&&premFecha(PREM.des)&&PREM.des>=today(), j=PREM.desistido&&typeof PREM.desistido==='object'?PREM.desistido:null;
   $('view').innerHTML=`<section class="card"><h2>Tu Premium</h2><p class="small">${p?'Tienes Premium'+(hasta?' hasta el <b>'+esc(hasta)+'</b>':'')+'.'+(PREM.baja?' Ya la has cancelado: no se renovará.':''):'Ahora usas la versión gratis: '+FREE_AVISOS+' avisos de precio y '+FREE_CARPETAS+' carpeta de Scouting.'}</p>
-      ${cod?`<p class="tiny">Tu código Premium: <b>${esc(cod)}</b>. Guárdalo: lo necesitas para cancelar o desistir.</p>`:''}
+      ${cod?`<p class="tiny">Tu código Premium: <b>${esc(cod)}</b>. ${PREMLLAVE}</p>`:''}
       ${j?`<p class="tiny">Desististe del contrato el <b>${esc(String(j.el||''))}</b>.</p>`:''}</section>
     ${p?`<section class="card"><h2>Cancelar la suscripción</h2>
       <p class="tiny">[Legal: cómo darte de baja y hasta cuándo sigues teniendo Premium (TRLGDCU art. 62.3)]</p>
