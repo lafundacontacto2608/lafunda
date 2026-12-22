@@ -4,6 +4,7 @@
    Contesta {ok, pedido_el, pedido_texto, reembolso, acuse} para que la app lo enseñe como justificante.
    Si Stripe falla, la petición queda apuntada con reembolso «revisar a mano» (Sergio devuelve desde Stripe). */
 import { leerPeticion, json, stripe, configurado, ahora, fechaMadrid, horaMadrid, plazoDesistir, RE_COD, apagado, respApagado } from '../_premium/lib.js';
+import { porConexion, topeVar } from '../_lib/cuenta.js';
 
 const ACUSE = '[Correo: proveedor por decidir]';
 /* Hueco del acuse automático. Cuando Sergio y Legal elijan proveedor: leer el correo del cliente a Stripe en este
@@ -14,6 +15,9 @@ export async function onRequest({ request, env }) {
   if (apagado(env)) return respApagado(); // PREMIUM_ON: lo primero, antes de leer nada
   const { datos, error } = await leerPeticion(request, env); if (error) return error;
   if (!configurado(env)) return json({ error: 'sin_configurar' }, 503);
+  if (!env.CUENTA_SAL || String(env.CUENTA_SAL).length < 32) return json({ error: 'sin_configurar' }, 503);
+  // B11 (auditoría 21/12): límite por conexión, como en /api/pagar
+  if (!(await porConexion(env, request, 'desistir', topeVar(env.DESISTIR_HORA, 5), topeVar(env.DESISTIR_DIA, 20)))) return json({ error: 'limite' }, 429);
   const cod = typeof datos.codigo === 'string' ? datos.codigo.trim().toUpperCase() : '';
   if (!RE_COD.test(cod)) return json({ error: 'codigo' }, 400);
   if (datos.confirmar !== true) return json({ error: 'confirmar' }, 400);

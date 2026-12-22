@@ -86,9 +86,29 @@ export async function limpiar(env) {
     env.DB.prepare('DELETE FROM limites WHERE ventana < ?1').bind(t - DIA),
   ]);
 }
+// M3 (auditoría 21/12): con IPv6 se cuenta la red /64 (una casa tiene millones de direcciones); con IPv4, la dirección.
+export function redIp(ip) {
+  ip = String(ip || '').trim().toLowerCase().replace(/%.*$/, '');
+  if (!ip.includes(':')) return ip || 'local';
+  const m4 = ip.match(/^(?:::|(?:0{1,4}:){5})ffff:(\d{1,3}(?:\.\d{1,3}){3})$/); // IPv4 dentro de IPv6 (::ffff:1.2.3.4)
+  if (m4) return m4[1];
+  const p = ip.split('::');
+  if (p.length > 2) return ip;
+  const a = p[0] ? p[0].split(':') : [], b = p.length === 2 && p[1] ? p[1].split(':') : [];
+  const g = p.length === 1 ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  if (g.length !== 8 || !g.every(x => /^[0-9a-f]{1,4}$/.test(x))) return ip;
+  return g.slice(0, 4).map(x => parseInt(x, 16).toString(16)).join(':') + '::/64';
+}
 export async function ipHuella(env, request) {
   const dia = new Date().toISOString().slice(0, 10);
-  return hmac(env.CUENTA_SAL, 'ip:' + dia + ':' + (request.headers.get('CF-Connecting-IP') || 'local'));
+  return hmac(env.CUENTA_SAL, 'ip:' + dia + ':' + redIp(request.headers.get('CF-Connecting-IP') || 'local'));
+}
+// Topes en variables de Cloudflare, con valor por defecto (no se llama «tope»: estado.js y desistir.js ya usan ese nombre).
+export const topeVar = (v, def) => { const n = parseInt(v, 10); return n > 0 ? n : def; };
+// B11 (auditoría 21/12): límite por conexión (por hora y por día) de /api/estado, /api/portal y /api/desistir, como en /api/pagar.
+export async function porConexion(env, request, nombre, hora, dia) {
+  const con = nombre + ':' + (await ipHuella(env, request));
+  return (await limite(env, con, HORA, hora)) && (await limite(env, con, DIA, dia));
 }
 export const VENTANAS = { MIN, HORA, DIA };
 

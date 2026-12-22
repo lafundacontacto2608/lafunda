@@ -1,5 +1,5 @@
 // POST /api/codigo · { correo, edad14: true, correos, anuncios, texto }
-import { entrada, error, resp, correoValido, limite, ipHuella, VENTANAS, codigo6, hmac, ahora, mandarCodigo, limpiar, otroMetodo } from '../_lib/cuenta.js';
+import { entrada, error, resp, correoValido, limite, ipHuella, VENTANAS, codigo6, hmac, ahora, mandarCodigo, limpiar, otroMetodo, topeVar } from '../_lib/cuenta.js';
 export const onRequest = otroMetodo('POST'); // cualquier otro método: 405 (o 404 apagada)
 export async function onRequestPost(ctx) {
   const { env, request } = ctx;
@@ -8,7 +8,8 @@ export async function onRequestPost(ctx) {
   if (!correo) return error(400, 'correo');
   if (d.edad14 !== true) return error(400, 'edad');
   const ip = await ipHuella(env, request);
-  if (!(await limite(env, 'ip:' + ip, VENTANAS.HORA, 10))) return error(429, 'limite');
+  // M4 (auditoría 21/12): una sola conexión no gasta los códigos del día ni el cupo de Brevo: 5 por hora y 15 por día
+  if (!(await limite(env, 'ip:' + ip, VENTANAS.HORA, topeVar(env.CODIGO_IP_HORA, 5))) || !(await limite(env, 'ip:' + ip, VENTANAS.DIA, topeVar(env.CODIGO_IP_DIA, 15)))) return error(429, 'limite');
   if (!(await limite(env, 'c:' + correo, VENTANAS.MIN, 1))) return error(429, 'espera');
   if (!(await limite(env, 'c:' + correo, VENTANAS.HORA, 5))) return error(429, 'limite');
   if (!(await limite(env, 'total', VENTANAS.DIA, +(env.CODIGOS_DIA || 250)))) return error(429, 'limite_dia');
