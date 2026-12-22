@@ -8,14 +8,18 @@ export async function onRequestPost(ctx) {
   if (!correo || !/^\d{6}$/.test(cod)) return error(400, 'codigo');
   if (!(await limite(env, 'ent:' + (await ipHuella(env, request)), VENTANAS.HORA, 30))) return error(429, 'limite');
   const n = ahora();
-  const c = await env.DB.prepare('SELECT huella, caduca, intentos, casillas FROM codigos WHERE correo = ?1').bind(correo).first();
-  if (!c || c.caduca < n) return error(400, 'caducado');
-  if (c.intentos >= 5) return error(400, 'intentos');
-  if (!igual(await hmac(env.CUENTA_SAL, 'cod:' + correo + ':' + cod), c.huella)) {
-    await env.DB.prepare('UPDATE codigos SET intentos = intentos + 1 WHERE correo = ?1').bind(correo).run();
-    return error(400, 'codigo', { quedan: Math.max(0, 4 - c.intentos) });
+  // M2 (auditoría 21/12): el intento se gasta ANTES de comparar y en una sola orden. Si llegan muchos a la vez, solo 5 pasan.
+  const c = await env.DB.prepare('UPDATE codigos SET intentos = intentos + 1 WHERE correo = ?1 AND intentos < 5 RETURNING huella, caduca, intentos, casillas').bind(correo).first();
+  if (!c) {
+    const x = await env.DB.prepare('SELECT caduca FROM codigos WHERE correo = ?1').bind(correo).first();
+    return error(400, !x || x.caduca < n ? 'caducado' : 'intentos');
   }
-  await env.DB.prepare('DELETE FROM codigos WHERE correo = ?1').bind(correo).run();
+  if (c.caduca < n) return error(400, 'caducado');
+  const huella = await hmac(env.CUENTA_SAL, 'cod:' + correo + ':' + cod);
+  if (!igual(huella, c.huella)) return error(400, 'codigo', { quedan: Math.max(0, 5 - c.intentos) });
+  // al acertar, el código se borra en una sola orden: si dos entradas buenas llegan a la vez, solo una crea sesión
+  const g = await env.DB.prepare('DELETE FROM codigos WHERE correo = ?1 AND huella = ?2 RETURNING correo').bind(correo, c.huella).first();
+  if (!g) return error(400, 'codigo', { quedan: 0 });
   let u = await env.DB.prepare('SELECT id FROM usuarios WHERE correo = ?1').bind(correo).first();
   let nueva = false;
   if (!u) {
